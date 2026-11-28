@@ -11,7 +11,7 @@
 <script src="supabase-config.js"></script>
 <style>
 :root{
-  --bordo:#5e1224; --bordo-2:#7a1f35; --bordo-3:#93314d; --vino:#3f0b1a; --vino-2:#2a0611;
+  --bordo:#5e1224; --bordo-2:#7a1f35; --bordo-3:#93314d; --vino:#3f0b1a; --vino-2:#2a0611; --bordo-soft:#f6e7eb;
   --crema:#faf5f0; --nude:#f3e8e1; --nude-2:#e9d9cf; --dorado:#c9a24b; --dorado-suave:#e4c87a;
   --texto:#40222b; --texto-suave:#83626d; --blanco:#fffdfb;
   --verde:#1d5c46; --verde-soft:#dcfce7; --rojo:#b3261e; --rojo-soft:#fee2e2; --ambar-soft:#fef3c7; --ambar-tx:#92400e;
@@ -72,7 +72,7 @@ body{font-family:var(--font-body);background:var(--crema);color:var(--texto);min
 .nav-btn.active svg{opacity:1}
 .side-foot{margin-top:auto;padding:.8rem .7rem .2rem;font-size:.68rem;color:rgba(253,243,236,.4);border-top:1px solid rgba(253,243,236,.12)}
 .only-mobile{display:none}
-.content{padding:1.4rem;max-width:1180px;width:100%;margin:0 auto}
+.content{padding:1.4rem;max-width:1180px;width:100%;margin:0 auto;min-width:0}
 .page{display:none}
 .page.active{display:block;animation:fadeUp .35s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -497,6 +497,83 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 .access-actions{display:flex;flex-direction:column;gap:.3rem;justify-content:center}
 .ai-globe{background:linear-gradient(160deg,#93314d,#3f0b1a)}
 @media (max-width:640px){.access-item{flex-direction:column}.access-actions{flex-direction:row;justify-content:flex-start}}
+
+/* ---------- Ficha de paciente expandible + compartir ---------- */
+.pac-detail-row td{padding:0;border-top:0;background:var(--surface-hover)}
+.pac-detail{display:flex;flex-direction:column}
+.pac-detail-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.55rem .8rem;border-top:1px dashed var(--line);background:var(--white)}
+.pac-patient-line strong{font-weight:650}
+.pac-head-actions{display:flex;gap:.45rem;flex-wrap:wrap}
+.pac-sections{display:flex;flex-direction:column;gap:.5rem;padding:.55rem .8rem .8rem}
+.pac-section{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pac-section[open]{box-shadow:0 2px 10px rgba(38,32,29,.05)}
+.pac-sec-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;list-style:none;padding:.6rem .75rem;font-weight:600;font-size:.9rem}
+.pac-sec-head::-webkit-details-marker{display:none}
+.pac-sec-left{display:flex;align-items:center;gap:.45rem;min-width:0}
+.pac-sec-icon{font-size:1.05rem}
+.pac-sec-title{white-space:nowrap}
+.pac-sec-right{display:flex;align-items:center;gap:.45rem;min-width:0}
+.pac-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--nude);border:1px solid var(--line);color:var(--texto-suave);border-radius:999px;padding:.15rem .5rem;font-size:.68rem;font-weight:600;white-space:nowrap}
+.pac-chip.ok{background:var(--bordo-soft);border-color:transparent;color:var(--bordo)}
+.pac-sec-action{flex:0 0 auto}
+.pac-chev{transition:transform .18s ease;color:var(--texto-suave)}
+.pac-section[open] .pac-chev{transform:rotate(90deg)}
+.pac-sec-body{border-top:1px solid var(--line);padding:.6rem .75rem}
+.pac-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .75rem;margin:0}
+.pac-notes{font-size:.82rem;margin:.35rem 0 0;color:var(--texto-suave)}
+.pac-note-item{margin:.25rem 0 0;font-size:.82rem}
+.pac-status-grid{display:flex;gap:.5rem;flex-wrap:wrap}
+.pac-status-item{display:flex;flex-direction:column;gap:.1rem;background:var(--nude);border-radius:10px;padding:.4rem .6rem;min-width:180px;flex:1}
+.pac-status-item .label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave)}
+.pac-status-item .value{font-size:.84rem;font-weight:600}
+.pac-status-item .sub{font-size:.72rem;color:var(--texto-suave)}
+.thumbs{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
+.thumb{position:relative;width:112px}
+.thumb-img{display:block;width:112px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--nude);cursor:pointer}
+.thumb-actions{position:absolute;top:.35rem;right:.35rem;display:flex;gap:.3rem}
+.thumb-btn{width:26px;height:26px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--texto-suave);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.thumb-btn:hover{background:var(--white);color:var(--bordo)}
+.thumb-cap{margin-top:.35rem;display:flex;align-items:center;gap:.35rem;justify-content:center;font-size:.68rem}
+.thumb-side{font-weight:700;letter-spacing:.04em;color:var(--bordo)}
+.thumb-date{color:var(--texto-suave)}
+.thumb-del{border:0;background:none;color:var(--texto-suave);cursor:pointer;font-size:.72rem;line-height:1}
+.thumb-del:hover{color:var(--bordo)}
+.dropzone{border:1.5px dashed var(--line);border-radius:12px;padding:.75rem;display:flex;align-items:center;justify-content:center;gap:.6rem;color:var(--texto-suave);font-size:.82rem;cursor:pointer;text-align:center;background:var(--nude);transition:border-color .15s, background .15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--bordo);background:var(--white)}
+.dropzone strong{color:var(--texto)}
+.doc-list{display:flex;flex-direction:column;gap:.45rem;margin-top:.5rem}
+.doc-item{display:flex;align-items:center;gap:.55rem;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:.4rem .5rem}
+.doc-ico{flex:0 0 auto;width:36px;height:36px;border-radius:9px;background:var(--nude);display:grid;place-items:center;font-size:1.1rem}
+.doc-meta{min-width:0;flex:1}
+.doc-meta b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-meta small{font-size:.68rem;color:var(--texto-suave)}
+.doc-actions{display:flex;gap:.3rem}
+.icon-btn{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--nude);color:var(--texto-suave);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--white);color:var(--bordo)}
+.before-after-box{background:var(--nude);border-radius:12px;padding:.5rem;margin-top:.5rem}
+.before-after-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.ba-slot{background:var(--white);border:1px dashed var(--line);border-radius:12px;padding:.35rem;text-align:center}
+.ba-slot label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);margin-bottom:.3rem}
+.ba-img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:var(--nude)}
+.ba-empty{height:170px;display:flex;align-items:center;justify-content:center;color:var(--texto-suave);font-size:.78rem;border-radius:10px}
+.pac-share-row{display:flex;gap:.5rem;align-items:flex-start;background:var(--nude);border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem;margin:.35rem 0;cursor:pointer}
+.pac-share-row input{margin-top:.15rem;box-shadow:none}
+.pac-share-row small{display:block;font-weight:400;color:var(--texto-suave);font-size:.72rem}
+.pac-share-docs{margin:-.1rem 0 .5rem 1.6rem;display:flex;flex-direction:column;gap:.25rem}
+.pac-share-doc-item{display:flex;align-items:center;gap:.4rem;font-size:.76rem;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:.3rem .4rem}
+.pac-share-doc-item input{box-shadow:none}
+.sql-block{background:#201c1a;color:#f0e9e6;border-radius:10px;padding:.6rem .75rem;font-size:.72rem;line-height:1.35;overflow-x:auto;white-space:pre-wrap}
+.pac-viewer-card{max-width:min(96vw, 900px)}
+@media print{.pac-sections,.pac-detail-head{display:none !important}}
+@media (max-width:760px){.pac-kv{grid-template-columns:1fr}.thumb{width:88px}.thumb-img{width:88px;height:76px}.pac-status-item{min-width:140px}.ba-img{height:140px}.ba-empty{height:140px}}
+.pac-kv>div{display:flex;flex-direction:column;gap:.1rem;background:var(--nude);border-radius:10px;padding:.35rem .55rem;min-width:0}
+.pac-kv .label{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave)}
+.pac-kv .value{font-size:.85rem;font-weight:600;word-break:break-word}
+#pacientesTable tr.pac-expanded>td{background:var(--bordo-soft)}
+#pacientesTable tr[data-id]{cursor:pointer}
+#pacientesTable tr.pac-detail-row{cursor:default}
+#pacientesTable tr.pac-detail-row>td{cursor:default}
+.pac-toggle{font-size:.95rem;line-height:1}
 </style>
 </head>
 <body>
@@ -626,7 +703,7 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
     <!-- ════ PACIENTES ════ -->
     <section class="page" id="page-pacientes">
       <div class="page-head">
-        <div><h1>Pacientes</h1><p>Listado de pacientes del consultorio. <span class="muted">(La historia clínica odontológica llega pronto — la traés del consultorio.)</span></p></div>
+        <div><h1>Pacientes</h1><p>Listado del consultorio. <strong>Tocá un paciente</strong> para desplegar su ficha: historia clínica odontológica y de armonización, radiografías, antes/después y documentos. Desde ahí podés <strong>compartir con otro profesional en un único PDF</strong> (todo o por partes).</p></div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn btn-line btn-sm" id="exportPacientesBtn" type="button">⬇ CSV</button>
           <button class="btn btn-bordo" id="addPacienteBtn" type="button">+ Nuevo paciente</button>
@@ -635,10 +712,51 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
       <div class="panel"><div class="panel-body">
         <input class="input" id="pacientesSearch" placeholder="Buscar paciente por nombre, teléfono o tratamiento…" />
         <div class="table-wrap" style="margin-top:.7rem"><table>
-          <thead><tr><th>Paciente</th><th>Teléfono</th><th>Área</th><th>Tratamiento</th><th>Turnos</th><th></th></tr></thead>
+          <thead><tr><th style="width:34px"></th><th>Paciente</th><th>Teléfono</th><th>Área</th><th>Tratamiento</th><th>Turnos</th><th></th></tr></thead>
           <tbody id="pacientesTable"></tbody>
         </table></div>
+        <p class="hint" style="margin-top:.6rem">Tocá la fila del paciente (no los botones) para desplegar o cerrar su ficha. En el celular la ficha se abre debajo de la lista.</p>
       </div></div>
+      <div class="panel setup-missing" id="pacAssetsSetup" hidden>
+        <div class="panel-body">
+          <h2 style="margin:0 0 .4rem">Falta un paso único: crear la tabla de archivos</h2>
+          <p class="hint" style="margin-top:0">Para guardar radiografías, fotos y documentos por paciente, creá la tabla <code>patient_assets</code> una sola vez:</p>
+          <details class="pac-sql-details" style="margin:.3rem 0 .1rem"><summary style="cursor:pointer;font-size:.85rem;font-weight:600;color:var(--texto-suave);padding:.2rem 0">Ver el SQL</summary><pre id="pacAssetsSqlPre" class="sql-block" style="margin-top:.4rem"></pre></details>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem"><button class="btn btn-line btn-sm" id="copyPacAssetsSqlBtn" type="button">Copiar SQL</button></div>
+        </div>
+      </div>
+      <input type="file" id="pacPhotoInput" accept="image/*" multiple hidden tabindex="-1" aria-hidden="true">
+      <input type="file" id="pacDocInput" accept="image/*,application/pdf,.doc,.docx,.txt" multiple hidden tabindex="-1" aria-hidden="true">
+
+      <div class="modal" id="pacViewerModal" role="dialog" aria-modal="true" aria-label="Ver imagen">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-card pac-viewer-card">
+          <div class="modal-head"><h3 id="pacViewerTitle">Imagen</h3><button class="close-x" data-close-modal type="button">✕</button></div>
+          <div class="modal-body" style="padding:.5rem;text-align:center;background:var(--nude);border-radius:0 0 14px 14px"><img id="pacViewerImg" alt="" style="max-width:100%;max-height:72vh;border-radius:8px"></div>
+        </div>
+      </div>
+
+      <div class="modal" id="pacShareModal" role="dialog" aria-modal="true" aria-label="Compartir ficha del paciente">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-card">
+          <div class="modal-head"><h3>Compartir con otro profesional</h3><button class="close-x" data-close-modal type="button">✕</button></div>
+          <div class="modal-body">
+            <p class="hint" style="margin-top:0">Todo sale en <strong>un único PDF</strong>. Destildá lo que no quieras compartir.</p>
+            <label class="pac-share-row"><input type="checkbox" id="shareDatos" checked><span>Datos del paciente <small class="muted">(nombre, teléfono, área, tratamiento)</small></span></label>
+            <label class="pac-share-row"><input type="checkbox" id="shareHc" checked><span>Historia clínica odontológica <small class="muted" id="shareHcMeta"></small></span></label>
+            <label class="pac-share-row"><input type="checkbox" id="shareArmon" checked><span>Historia de armonización <small class="muted" id="shareArmonMeta"></small></span></label>
+            <label class="pac-share-row"><input type="checkbox" id="shareRx" checked><span>Radiografías <small class="muted" id="shareRxCount"></small></span></label>
+            <label class="pac-share-row"><input type="checkbox" id="shareAntes" checked><span>Antes y después <small class="muted" id="shareAntesCount"></small></span></label>
+            <label class="pac-share-row"><input type="checkbox" id="shareDocs" checked><span>Documentos</span></label>
+            <div class="pac-share-docs" id="shareDocsList"></div>
+          </div>
+          <div class="modal-foot" style="flex-wrap:wrap;gap:.5rem">
+            <button class="btn btn-line" data-close-modal type="button">Cancelar</button>
+            <button class="btn btn-line" id="pacShareSelectBtn" type="button">📤 Compartir selección</button>
+            <button class="btn btn-bordo" id="pacShareAllBtn" type="button">📤 Compartir TODO</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ════ PRECIOS ════ -->
@@ -2268,17 +2386,318 @@ function patientVisits(p) {
     (pk && phoneKey(a.telefono) === pk) || (!pk && (a.nombre || '').trim().toLowerCase() === nm)
   );
 }
+
+/* ============================================================
+   Ficha expandible de paciente
+   Historias clínicas + radiografías + antes/después + documentos
+   + Compartir con otro profesional en UN solo PDF
+   ============================================================ */
+const PAC_ASSETS_SQL = `create table if not exists public.patient_assets (
+  id          uuid primary key default gen_random_uuid(),
+  patient_id  uuid not null references public.patients (id) on delete cascade,
+  kind        text not null check (kind in ('rx','antes','despues','documento')),
+  name        text not null,
+  mime        text not null default 'image/jpeg',
+  size_bytes  integer not null default 0,
+  data        text not null,
+  created_at  timestamptz not null default now()
+);
+alter table public.patient_assets enable row level security;
+drop policy if exists "pa auth lee" on public.patient_assets;
+create policy "pa auth lee" on public.patient_assets for select to authenticated using (true);
+drop policy if exists "pa auth escribe" on public.patient_assets;
+create policy "pa auth escribe" on public.patient_assets for all to authenticated using (true) with check (true);
+create index if not exists patient_assets_patient_idx on public.patient_assets (patient_id, kind, created_at);`;
+const PAC_MAX_SIDE = 1600;          /* px máximo por lado (imágenes) */
+const PAC_IMG_QUALITY = 0.82;       /* JPEG calidad */
+const PAC_DOC_MAX_BYTES = 2 * 1024 * 1024;  /* documentos no-imagen: 2 MB */
+
+const PAC_KIND_LABEL = { rx: 'radiografía', antes: 'antes', despues: 'después', documento: 'documento' };
+let pacAssets = {};                 /* patientId -> [assets] */
+let pacAssetsTableMissing = false;
+let pacAssetsLoaded = false;
+let expandedPatientId = null;
+let pacClinicalCache = {};          /* patientId -> { odontologia: rec|null, armonizacion: rec|null } */
+let pacUploadCtx = { patientId: null, kind: null };
+let pacSharePatientId = null;
+const pacObjectUrls = [];
+
+const pacTrackUrl = (u) => { pacObjectUrls.push(u); return u; };
+const pacRevokeUrls = () => { while (pacObjectUrls.length) { try { URL.revokeObjectURL(pacObjectUrls.pop()); } catch {} } };
+
+const fmtBytes = (n) => { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB'; return (n / 1024 / 1024).toFixed(1) + ' MB'; };
+const pacDateShort = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+const pacDataUrl = (a) => (a.data && a.data.startsWith('data:')) ? a.data : `data:${a.mime || 'application/octet-stream'};base64,${a.data}`;
+const pacDataUrlBytes = (dataUrl) => { const i = String(dataUrl).indexOf(','); const b64 = i >= 0 ? dataUrl.slice(i + 1) : String(dataUrl); return Math.floor(b64.length * 3 / 4); };
+const pacDocIcon = (mime, name) => {
+  const m = String(mime || '').toLowerCase(), n = String(name || '').toLowerCase();
+  if (m.includes('pdf') || n.endsWith('.pdf')) return '📄';
+  if (m.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/.test(n)) return '🖼️';
+  if (/\.(docx?|odt|txt|rtf)$/.test(n)) return '📝';
+  if (/\.(xlsx?|csv)$/.test(n)) return '📊';
+  return '📎';
+};
+const pacIsImage = (a) => String(a.mime || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(a.name || '');
+
+function pacAssetFromRow(r) {
+  return { id: r.id, patientId: r.patient_id, kind: r.kind, name: r.name, mime: r.mime, size: r.size_bytes || 0, data: r.data, createdAt: r.created_at };
+}
+function pacAssetsOf(patientId) { return (pacAssets[patientId] || []).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))); }
+
+async function pacReloadAssets() {
+  try {
+    const res = await sbFetch('/rest/v1/patient_assets?select=*&order=created_at.asc');
+    if (res.status === 404 || res.status === 400) { pacAssetsTableMissing = true; pacAssets = {}; pacAssetsLoaded = true; return pacAssets; }
+    if (!res.ok) throw new Error('assets ' + res.status);
+    const rows = await res.json();
+    pacAssets = {};
+    pacAssetsTableMissing = false;
+    (Array.isArray(rows) ? rows : []).forEach((r) => { (pacAssets[r.patient_id] = pacAssets[r.patient_id] || []).push(pacAssetFromRow(r)); });
+  } catch (e) {
+    console.error('assets', e);
+    pacAssets = {};
+  } finally {
+    pacAssetsLoaded = true;
+  }
+  return pacAssets;
+}
+async function pacFetchClinical(patientId, area) {
+  const res = await sbFetch(`/rest/v1/clinical_records?select=*&patient_id=eq.${encodeURIComponent(patientId)}&area=eq.${encodeURIComponent(area)}`);
+  if (!res.ok) throw new Error('clinical_records ' + res.status);
+  const rows = await res.json();
+  return (Array.isArray(rows) ? rows[0] : null) || null;
+}
+
+/* ----- procesar imágenes (redimensionar) y leer archivo ----- */
+function pacFileToDataUrl(file) {
+  return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(file); });
+}
+function pacLoadImage(src) {
+  return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src; });
+}
+async function pacImageToResizedDataUrl(file) {
+  const src = await pacFileToDataUrl(file);
+  try {
+    const img = await pacLoadImage(src);
+    const side = Math.max(img.naturalWidth || 1, img.naturalHeight || 1);
+    const scale = Math.min(1, PAC_MAX_SIDE / side);
+    if (scale >= 1 && /^data:image\/(jpe?g|png)/i.test(src)) return src;
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', PAC_IMG_QUALITY);
+  } catch (e) {
+    console.warn('no se pudo redimensionar, guardo el original', e);
+    return src;
+  }
+}
+
+async function pacInsertAsset(patientId, kind, name, mime, dataUrl) {
+  const bytes = pacDataUrlBytes(dataUrl);
+  const res = await sbFetch('/rest/v1/patient_assets', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: { patient_id: patientId, kind, name, mime, size_bytes: bytes, data: dataUrl },
+  });
+  if (res.status === 404 || res.status === 400) { pacAssetsTableMissing = true; updatePacSetupVisibility(); throw new Error('patient_assets_missing'); }
+  if (!res.ok) throw new Error('insert asset: ' + (await res.text().catch(() => res.status)));
+  const rows = await res.json().catch(() => []);
+  const row = (Array.isArray(rows) ? rows[0] : rows) || { id: uid(), patient_id: patientId, kind, name, mime, size_bytes: bytes, data: dataUrl, created_at: new Date().toISOString() };
+  return pacAssetFromRow(row);
+}
+async function pacDeleteAsset(patientId, assetId) {
+  const res = await sbFetch(`/rest/v1/patient_assets?id=eq.${encodeURIComponent(assetId)}`, { method: 'DELETE' });
+  if (!res.ok && res.status !== 204) throw new Error('delete asset');
+  pacAssets[patientId] = (pacAssets[patientId] || []).filter((a) => a.id !== assetId);
+}
+function pacAddAssetToCache(asset) {
+  pacAssets[asset.patientId] = (pacAssets[asset.patientId] || []).concat([asset]);
+}
+function updatePacSetupVisibility() {
+  const el = $('#pacAssetsSetup'); if (!el) return;
+  el.hidden = !pacAssetsTableMissing;
+  if (pacAssetsTableMissing && !$('#pacAssetsSqlPre').textContent) $('#pacAssetsSqlPre').textContent = PAC_ASSETS_SQL;
+}
+
+/* ----- HTML de las secciones ----- */
+const pacChevron = '<svg class="pac-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+function pacStatusChip(loaded, rec) {
+  if (!loaded) return '<span class="pac-chip">…</span>';
+  return rec
+    ? `<span class="pac-chip ok">✓ Guardada · ${esc(pacDateShort(rec.updated_at))}</span>`
+    : '<span class="pac-chip">Sin ficha todavía</span>';
+}
+function pacCountChip(n, singular, plural) {
+  return `<span class="pac-chip">${n} ${n === 1 ? singular : plural}</span>`;
+}
+function pacThumbsHtml(list, isPair) {
+  if (!list.length) return '<p class="hint" style="margin:.4rem 0 0">Todavía no hay imágenes.</p>';
+  return `<div class="thumbs">${list.map((a) => `
+    <figure class="thumb">
+      <img class="thumb-img" data-pact-view="${esc(a.id)}" src="${pacDataUrl(a)}" alt="${esc(a.name)}" title="${esc(a.name)}">
+      <div class="thumb-actions"><button class="thumb-btn" data-pact-download="${esc(a.id)}" title="Descargar" aria-label="Descargar">⬇</button><button class="thumb-btn" data-pact-del="${esc(a.id)}" title="Eliminar" aria-label="Eliminar">🗑</button></div>
+      <figcaption class="thumb-cap">${isPair ? `<span class="thumb-side">${a.kind === 'antes' ? 'ANTES' : 'DESPUÉS'}</span>` : ''}<span class="thumb-date">${esc(pacDateShort(a.createdAt))}</span></figcaption>
+    </figure>`).join('')}</div>`;
+}
+function pacBeforeAfterHtml(assets) {
+  const antes = assets.filter((a) => a.kind === 'antes');
+  const despues = assets.filter((a) => a.kind === 'despues');
+  const pair = [antes[antes.length - 1], despues[despues.length - 1]];
+  let pairHtml = '';
+  if (pair[0] || pair[1]) {
+    const slot = (asset, side) => `<div class="ba-slot"><label>${side}</label>${asset
+      ? `<img class="ba-img" data-pact-view="${esc(asset.id)}" src="${pacDataUrl(asset)}" alt="${esc(asset.name)}" style="cursor:pointer"><div class="thumb-cap"><span class="thumb-date">${esc(pacDateShort(asset.createdAt))}</span></div>`
+      : '<div class="ba-empty">Sin foto</div>'}</div>`;
+    pairHtml = `<div class="before-after-box"><div class="before-after-grid">${slot(pair[0], 'Antes')}${slot(pair[1], 'Después')}</div></div>`;
+  }
+  return `${pairHtml}
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">
+      <button class="btn btn-line btn-sm" data-pac-upload="antes" type="button">+ Subir foto ANTES</button>
+      <button class="btn btn-line btn-sm" data-pac-upload="despues" type="button">+ Subir foto DESPUÉS</button>
+    </div>
+    <h4 style="margin:.6rem 0 .2rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Todas las fotos</h4>
+    ${pacThumbsHtml([...antes, ...despues], true)}`;
+}
+function pacDocsHtml(list) {
+  if (!list.length) return '<p class="hint" style="margin:.4rem 0 0">Todavía no hay documentos. Subí estudios, análisis, radiografías de otro lado, etc.</p>';
+  return `<div class="doc-list">${list.map((a) => `
+    <div class="doc-item">
+      <div class="doc-ico">${pacDocIcon(a.mime, a.name)}</div>
+      <div class="doc-meta"><b title="${esc(a.name)}">${esc(a.name)}</b><small>${esc(fmtBytes(a.size))} · ${esc(pacDateShort(a.createdAt))}</small></div>
+      <div class="doc-actions"><button class="icon-btn" data-pact-download="${esc(a.id)}" title="Descargar">⬇</button><button class="icon-btn" data-pact-del="${esc(a.id)}" title="Eliminar">🗑</button></div>
+    </div>`).join('')}</div>`;
+}
+function pacDropzoneHtml(kind, label) {
+  return `<div class="dropzone" data-pac-drop="${kind}" tabindex="0" role="button" aria-label="${esc(label)}"><span style="font-size:1.35rem">⬆️</span><span><strong>${esc(label)}</strong><br><span class="muted" style="font-size:.72rem">Tocá o arrastrá archivos acá</span></span></div>`;
+}
+function pacDetailHtml(p) {
+  const visits = patientVisits(p);
+  const last = visits.length ? visits.map((v) => v.date).sort().slice(-1)[0] : null;
+  const assets = pacAssetsOf(p.id);
+  const rx = assets.filter((a) => a.kind === 'rx');
+  const ba = assets.filter((a) => a.kind === 'antes' || a.kind === 'despues');
+  const docs = assets.filter((a) => a.kind === 'documento');
+  const clinic = pacClinicalCache[p.id] || { odontologia: undefined, armonizacion: undefined };
+  const clinicLoaded = clinic.odontologia !== undefined;
+  const shareBtns = `<div class="pac-head-actions">
+      <button class="btn btn-line btn-sm" data-pact-edit="${esc(p.id)}" type="button">✎ Editar</button>
+      <button class="btn btn-bordo btn-sm" data-pac-share="${esc(p.id)}" type="button">📤 Compartir</button>
+    </div>`;
+  return `<div class="pac-detail" data-detail-for="${esc(p.id)}">
+    <div class="pac-detail-head">
+      <div class="pac-patient-line"><strong>${esc(p.nombre)}</strong> <span class="muted">· ${AREA_LABEL[p.area] || esc(p.area)} · ${esc(p.telefono || 'sin teléfono')}</span></div>
+      ${shareBtns}
+    </div>
+    <div class="pac-sections">
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">👤</span><span class="pac-sec-title">Datos del paciente</span></span><span class="pac-sec-right">${visits.length} turno${visits.length === 1 ? '' : 's'}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">
+          <div class="pac-kv">
+            <div><span class="label">Nombre</span><span class="value">${esc(p.nombre)}</span></div>
+            <div><span class="label">Teléfono</span><span class="value">${esc(p.telefono || '—')}</span></div>
+            <div><span class="label">Área</span><span class="value">${AREA_LABEL[p.area] || esc(p.area)}</span></div>
+            <div><span class="label">Tratamiento de interés</span><span class="value">${esc(p.tratamiento || '—')}</span></div>
+            <div><span class="label">Turnos</span><span class="value">${visits.length}${last ? ` · último ${esc(prettyDateShort(last))}` : ''}</span></div>
+            <div><span class="label">Alta en el sistema</span><span class="value">${esc(pacDateShort(p.createdAt))}</span></div>
+          </div>
+          ${p.notas ? `<p class="pac-notes"><strong>Notas:</strong> ${esc(p.notas)}</p>` : ''}
+        </div>
+      </details>
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">🦷</span><span class="pac-sec-title">Historia clínica odontológica</span></span><span class="pac-sec-right">${pacStatusChip(clinicLoaded, clinic.odontologia)}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">
+          ${clinicLoaded && clinic.odontologia ? `<p class="pac-note-item">Última actualización: <strong>${esc(pacDateShort(clinic.odontologia.updated_at))}</strong></p>` : '<p class="pac-note-item muted">Este paciente todavía no tiene historia clínica odontológica guardada.</p>'}
+          <div style="margin-top:.45rem"><button class="btn btn-line btn-sm" data-pac-open-hc="${esc(p.id)}" type="button">Abrir en Historia clínica →</button></div>
+        </div>
+      </details>
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">✨</span><span class="pac-sec-title">Historia de armonización orofacial</span></span><span class="pac-sec-right">${pacStatusChip(clinicLoaded, clinic.armonizacion)}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">
+          ${clinicLoaded && clinic.armonizacion ? `<p class="pac-note-item">Última actualización: <strong>${esc(pacDateShort(clinic.armonizacion.updated_at))}</strong></p>` : '<p class="pac-note-item muted">Este paciente todavía no tiene historia de armonización guardada.</p>'}
+          <div style="margin-top:.45rem"><button class="btn btn-line btn-sm" data-pac-open-ar="${esc(p.id)}" type="button">Abrir en Armonización →</button></div>
+        </div>
+      </details>
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">🩻</span><span class="pac-sec-title">Radiografías</span></span><span class="pac-sec-right">${pacCountChip(rx.length, 'imagen', 'imágenes')}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">
+          ${pacDropzoneHtml('rx', 'Subir radiografía(s)')}
+          ${pacThumbsHtml(rx, false)}
+        </div>
+      </details>
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">📷</span><span class="pac-sec-title">Antes y después</span></span><span class="pac-sec-right">${pacCountChip(ba.length, 'foto', 'fotos')}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">${pacBeforeAfterHtml(assets)}</div>
+      </details>
+
+      <details class="pac-section" open>
+        <summary class="pac-sec-head"><span class="pac-sec-left"><span class="pac-sec-icon">📎</span><span class="pac-sec-title">Documentos</span></span><span class="pac-sec-right">${pacCountChip(docs.length, 'archivo', 'archivos')}</span>${pacChevron}</summary>
+        <div class="pac-sec-body">
+          ${pacDropzoneHtml('documento', 'Subir documento(s) — estudios, análisis…')}
+          ${pacDocsHtml(docs)}
+        </div>
+      </details>
+
+    </div>
+  </div>`;
+}
+function pacRenderDetailRow(row, p) {
+  row.innerHTML = `<td colspan="7">${pacDetailHtml(p)}</td>`;
+}
+function pacRefreshClinical(patientId, row) {
+  return Promise.all([
+    pacFetchClinical(patientId, 'odontologia').catch(() => null),
+    pacFetchClinical(patientId, 'armonizacion').catch(() => null),
+  ]).then(([o, a]) => {
+    pacClinicalCache[patientId] = { odontologia: o, armonizacion: a };
+    const p = (store.patients || []).find((x) => x.id === patientId);
+    if (p && row && row.isConnected) pacRenderDetailRow(row, p);
+  });
+}
+function pacInsertDetailRow(patientRow, patientId) {
+  document.querySelectorAll('#pacientesTable tr.pac-detail-row').forEach((r) => r.remove());
+  const p = (store.patients || []).find((x) => x.id === patientId);
+  if (!p) return;
+  const row = document.createElement('tr');
+  row.className = 'pac-detail-row';
+  row.dataset.detailFor = patientId;
+  row.innerHTML = `<td colspan="7"><div class="pac-detail"><div class="pac-sec-body" style="padding:1.2rem;text-align:center;color:var(--texto-suave)">Cargando ficha…</div></div></td>`;
+  patientRow.after(row);
+  pacRenderDetailRow(row, p);
+  if (!pacAssetsLoaded) pacReloadAssets().then(() => { if (row.isConnected) pacRenderDetailRow(row, p); });
+  pacRefreshClinical(patientId, row);
+}
+function pacTogglePatient(patientId) {
+  expandedPatientId = expandedPatientId === patientId ? null : patientId;
+  pacRevokeUrls();
+  renderPacientes(); /* re-renderiza chevrones y reinserta/cierra la ficha */
+}
+function pacRestoreExpansion() {
+  if (!expandedPatientId) return;
+  const row = pacientesTable.querySelector(`tr[data-id="${CSS.escape(expandedPatientId)}"]`);
+  if (row) { row.classList.add('pac-expanded'); pacInsertDetailRow(row, expandedPatientId); }
+}
+
 function renderPacientes() {
   if (!store) return;
   const q = pacientesSearch.toLowerCase();
   const list = (store.patients || [])
     .filter((p) => !q || `${p.nombre} ${p.telefono} ${p.tratamiento} ${p.notas || ''}`.toLowerCase().includes(q))
     .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
-  if (!list.length) { pacientesTable.innerHTML = '<tr><td colspan="6" class="empty"><span class="big">🧍</span>Todavía no hay pacientes cargados.</td></tr>'; return; }
+  if (!list.length) { pacientesTable.innerHTML = '<tr><td colspan="7" class="empty"><span class="big">🧍</span>Todavía no hay pacientes cargados.</td></tr>'; return; }
   pacientesTable.innerHTML = list.map((p) => {
     const visits = patientVisits(p);
     const last = visits.length ? visits.map((v) => v.date).sort().slice(-1)[0] : null;
-    return `<tr data-id="${esc(p.id)}">
+    const open = expandedPatientId === p.id;
+    return `<tr data-id="${esc(p.id)}" class="${open ? 'pac-expanded' : ''}" aria-expanded="${open ? 'true' : 'false'}">
+      <td><button class="icon-btn pac-toggle" data-pac-toggle="${esc(p.id)}" title="${open ? 'Cerrar ficha' : 'Ver ficha'}" aria-label="${open ? 'Cerrar ficha' : 'Ver ficha'}">${open ? '▾' : '▸'}</button></td>
       <td><strong>${esc(p.nombre)}</strong>${p.notas ? `<div class="muted" style="font-size:.72rem">“${esc(p.notas)}”</div>` : ''}</td>
       <td>${esc(p.telefono || '—')}</td>
       <td>${AREA_LABEL[p.area] || esc(p.area)}</td>
@@ -2290,8 +2709,9 @@ function renderPacientes() {
       </div></td>
     </tr>`;
   }).join('');
+  pacRestoreExpansion();
 }
-$('#pacientesSearch').addEventListener('input', (e) => { pacientesSearch = e.target.value; renderPacientes(); });
+$('#pacientesSearch').addEventListener('input', (e) => { pacientesSearch = e.target.value; pacRevokeUrls(); renderPacientes(); });
 
 const pacienteModal = $('#pacienteModal');
 function openPacienteModal(p) {
@@ -2334,18 +2754,515 @@ $('#pacienteForm').addEventListener('submit', async (e) => {
   closeModals(); renderPacientes(); renderResumen();
   toast(id ? 'Paciente actualizado ✓' : 'Paciente agregado ✓');
 });
+
+/* ----- acciones sobre la ficha ----- */
+function pacFindAsset(patientId, assetId) {
+  return (pacAssets[patientId] || []).find((a) => a.id === assetId) || null;
+}
+function pacTriggerUpload(patientId, kind) {
+  pacUploadCtx = { patientId, kind };
+  const input = kind === 'documento' ? $('#pacDocInput') : $('#pacPhotoInput');
+  input.value = '';
+  input.click();
+}
+async function pacHandleFiles(fileList) {
+  const { patientId, kind } = pacUploadCtx;
+  if (!patientId || !kind || !fileList || !fileList.length) return;
+  const isPhotoKind = kind === 'rx' || kind === 'antes' || kind === 'despues';
+  let okCount = 0, failCount = 0;
+  for (const file of Array.from(fileList)) {
+    try {
+      const isImage = String(file.type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|heic)$/i.test(file.name || '');
+      let dataUrl, mime = file.type || 'application/octet-stream';
+      if (isImage) {
+        dataUrl = await pacImageToResizedDataUrl(file);
+        mime = dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+      } else {
+        if (file.size > PAC_DOC_MAX_BYTES) { toast(`“${file.name}” supera 2 MB — comprimilo o subilo como imagen.`); failCount++; continue; }
+        dataUrl = await pacFileToDataUrl(file);
+      }
+      const asset = await pacInsertAsset(patientId, kind, file.name || (isPhotoKind ? 'imagen' : 'documento'), mime, dataUrl);
+      pacAddAssetToCache(asset);
+      okCount++;
+    } catch (e) {
+      console.error('upload', e);
+      if (String(e.message || e).includes('patient_assets_missing')) { toast('Falta crear la tabla de archivos (ver aviso amarillo).'); return; }
+      failCount++;
+    }
+  }
+  if (okCount) toast(`${okCount} archivo${okCount === 1 ? '' : 's'} guardado${okCount === 1 ? '' : 's'} ✓`);
+  if (failCount) toast(`${failCount} archivo${failCount === 1 ? '' : 's'} no se pudo guardar.`);
+  const row = pacientesTable.querySelector(`tr.pac-detail-row[data-detail-for="${CSS.escape(patientId)}"]`);
+  const p = (store.patients || []).find((x) => x.id === patientId);
+  if (row && p) pacRenderDetailRow(row, p);
+}
+$('#pacPhotoInput').addEventListener('change', (e) => pacHandleFiles(e.target.files));
+$('#pacDocInput').addEventListener('change', (e) => pacHandleFiles(e.target.files));
+
+function pacDownloadAsset(asset) {
+  const a = document.createElement('a');
+  a.href = pacDataUrl(asset);
+  a.download = asset.name || `${PAC_KIND_LABEL[asset.kind] || 'archivo'}.${(asset.mime || '').split('/')[1] || 'bin'}`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 $('#pacientesTable').addEventListener('click', async (e) => {
-  const btn = e.target.closest('[data-pact]'); if (!btn) return;
-  const row = btn.closest('tr'); const id = row?.dataset.id;
-  const p = (store.patients || []).find((x) => x.id === id); if (!p) return;
-  if (btn.dataset.pact === 'edit') return openPacienteModal(p);
-  const ok = await showConfirm('Eliminar paciente', `¿Eliminar a ${p.nombre} del listado? Los turnos cargados no se borran.`);
-  if (!ok) return;
-  const done = await persist(() => cloudDelete('patients', id), 'No se pudo eliminar el paciente.');
-  if (!done) return;
-  store.patients = store.patients.filter((x) => x.id !== id);
-  renderPacientes(); renderResumen();
+  /* botones de la ficha (antes de cualquier otra cosa) */
+  const viewBtn = e.target.closest('[data-pact-view]');
+  if (viewBtn) {
+    const asset = pacFindAssetForView(viewBtn.dataset.pactView);
+    if (asset) pacOpenViewer(asset);
+    return;
+  }
+  const dlBtn = e.target.closest('[data-pact-download]');
+  if (dlBtn) {
+    const asset = pacFindAssetForView(dlBtn.dataset.pactDownload);
+    if (asset) pacDownloadAsset(asset);
+    return;
+  }
+  const delBtn = e.target.closest('[data-pact-del]');
+  if (delBtn) {
+    const assetId = delBtn.dataset.pactDel;
+    const holder = delBtn.closest('[data-detail-for]');
+    const patientId = holder?.dataset.detailFor || expandedPatientId;
+    const asset = patientId ? pacFindAsset(patientId, assetId) : pacFindAssetForView(assetId);
+    if (!asset || !patientId) return;
+    const ok = await showConfirm('Eliminar archivo', `¿Eliminar “${asset.name}”? No se puede deshacer.`);
+    if (!ok) return;
+    try {
+      await pacDeleteAsset(patientId, assetId);
+      const row = pacientesTable.querySelector(`tr.pac-detail-row[data-detail-for="${CSS.escape(patientId)}"]`);
+      const p = (store.patients || []).find((x) => x.id === patientId);
+      if (row && p) pacRenderDetailRow(row, p);
+      toast('Archivo eliminado');
+    } catch (err) {
+      console.error(err); toast('No se pudo eliminar el archivo.');
+    }
+    return;
+  }
+  const uploadBtn = e.target.closest('[data-pac-upload]');
+  if (uploadBtn) {
+    const holder = uploadBtn.closest('[data-detail-for]');
+    if (holder) pacTriggerUpload(holder.dataset.detailFor, uploadBtn.dataset.pacUpload);
+    return;
+  }
+  const openHc = e.target.closest('[data-pac-open-hc]');
+  if (openHc) { await pacOpenClinical(openHc.dataset.pacOpenHc, 'odontologia'); return; }
+  const openAr = e.target.closest('[data-pac-open-ar]');
+  if (openAr) { await pacOpenClinical(openAr.dataset.pacOpenAr, 'armonizacion'); return; }
+  const shareBtn = e.target.closest('[data-pac-share]');
+  if (shareBtn) { pacOpenShareModal(shareBtn.dataset.pacShare); return; }
+  const editInline = e.target.closest('[data-pact-edit]');
+  if (editInline) {
+    const p = (store.patients || []).find((x) => x.id === editInline.dataset.pactEdit);
+    if (p) openPacienteModal(p);
+    return;
+  }
+  const dropzone = e.target.closest('[data-pac-drop]');
+  if (dropzone) {
+    const holder = dropzone.closest('[data-detail-for]');
+    if (holder) pacTriggerUpload(holder.dataset.detailFor, dropzone.dataset.pacDrop);
+    return;
+  }
+  /* botones editar/eliminar paciente + toggle ficha */
+  const pact = e.target.closest('[data-pact]');
+  const toggleBtn = e.target.closest('[data-pac-toggle]');
+  if (pact) {
+    const row = pact.closest('tr'); const id = row?.dataset.id;
+    const p = (store.patients || []).find((x) => x.id === id); if (!p) return;
+    if (pact.dataset.pact === 'edit') return openPacienteModal(p);
+    const ok = await showConfirm('Eliminar paciente', `¿Eliminar a ${p.nombre} del listado? Los turnos y archivos cargados no se borran.`);
+    if (!ok) return;
+    const done = await persist(() => cloudDelete('patients', id), 'No se pudo eliminar el paciente.');
+    if (!done) return;
+    store.patients = store.patients.filter((x) => x.id !== id);
+    delete pacAssets[id]; delete pacClinicalCache[id];
+    if (expandedPatientId === id) expandedPatientId = null;
+    renderPacientes(); renderResumen();
+    return;
+  }
+  if (toggleBtn) { pacTogglePatient(toggleBtn.dataset.pacToggle); return; }
+  /* click en la fila del paciente (no en botones) despliega la ficha */
+  const row = e.target.closest('tr[data-id]');
+  if (row && !e.target.closest('button, a, input, select, textarea, label')) pacTogglePatient(row.dataset.id);
 });
+/* arrastrar y soltar archivos en las zonas de carga */
+$('#pacientesTable').addEventListener('dragover', (e) => {
+  const dz = e.target.closest('[data-pac-drop]'); if (!dz) return;
+  e.preventDefault(); dz.classList.add('drag');
+});
+$('#pacientesTable').addEventListener('dragleave', (e) => {
+  const dz = e.target.closest('[data-pac-drop]'); if (dz) dz.classList.remove('drag');
+});
+$('#pacientesTable').addEventListener('drop', async (e) => {
+  const dz = e.target.closest('[data-pac-drop]'); if (!dz) return;
+  e.preventDefault(); dz.classList.remove('drag');
+  const holder = dz.closest('[data-detail-for]'); if (!holder) return;
+  pacUploadCtx = { patientId: holder.dataset.detailFor, kind: dz.dataset.pacDrop };
+  await pacHandleFiles(e.dataTransfer?.files);
+});
+$('#pacientesTable').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.dropzone')) {
+    e.preventDefault();
+    const holder = e.target.closest('[data-detail-for]');
+    if (holder) pacTriggerUpload(holder.dataset.detailFor, e.target.dataset.pacDrop);
+  }
+});
+
+function pacFindAssetForView(assetId) {
+  for (const list of Object.values(pacAssets)) {
+    const found = list.find((a) => a.id === assetId);
+    if (found) return found;
+  }
+  return null;
+}
+function pacOpenViewer(asset) {
+  $('#pacViewerTitle').textContent = asset.name || 'Imagen';
+  $('#pacViewerImg').src = pacDataUrl(asset);
+  $('#pacViewerImg').alt = asset.name || '';
+  $('#pacViewerModal').classList.add('open');
+}
+$('#copyPacAssetsSqlBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(PAC_ASSETS_SQL); toast('SQL copiado ✓'); }
+  catch { toast('No pude copiar. Seleccioná el texto del recuadro y copialo a mano.'); }
+});
+
+async function pacOpenClinical(patientId, area) {
+  const isOdonto = area === 'odontologia';
+  goTab(isOdonto ? 'historia' : 'armon');
+  await new Promise((r) => setTimeout(r, 60));
+  const sel = $(isOdonto ? '#hcPaciente' : '#arPaciente');
+  if (sel) sel.value = patientId;
+  if (isOdonto) await hcLoad(patientId); else await arLoad(patientId);
+}
+
+/* ============================================================
+   Compartir con otro profesional — UN solo PDF
+   ============================================================ */
+const _pacReloadAssets = pacReloadAssets;
+pacReloadAssets = async function () { const r = await _pacReloadAssets(); updatePacSetupVisibility(); return r; };
+
+function pacShareSlug(nombre) {
+  return String(nombre || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'paciente';
+}
+async function pacOpenShareModal(patientId) {
+  const p = (store.patients || []).find((x) => x.id === patientId); if (!p) return;
+  pacSharePatientId = patientId;
+  await pacReloadAssets(); /* asegura contadores al día (o marca tabla faltante) */
+  const assets = pacAssetsOf(patientId);
+  const rx = assets.filter((a) => a.kind === 'rx').length;
+  const ba = assets.filter((a) => a.kind === 'antes' || a.kind === 'despues').length;
+  const docs = assets.filter((a) => a.kind === 'documento');
+  const clinic = pacClinicalCache[patientId];
+  $('#shareDatos').checked = true;
+  $('#shareHc').checked = true;
+  $('#shareArmon').checked = true;
+  $('#shareRx').checked = true;
+  $('#shareAntes').checked = true;
+  $('#shareDocs').checked = true;
+  $('#shareRxCount').textContent = pacAssetsTableMissing ? 'tabla pendiente' : (rx ? `${rx} imagen${rx === 1 ? '' : 'es'}` : 'sin radiografías');
+  $('#shareAntesCount').textContent = pacAssetsTableMissing ? 'tabla pendiente' : (ba ? `${ba} foto${ba === 1 ? '' : 's'}` : 'sin fotos');
+  $('#shareHcMeta').textContent = clinic?.odontologia ? `guardada · ${pacDateShort(clinic.odontologia.updated_at)}` : (clinic ? 'sin ficha' : 'se consulta al generar');
+  $('#shareArmonMeta').textContent = clinic?.armonizacion ? `guardada · ${pacDateShort(clinic.armonizacion.updated_at)}` : (clinic ? 'sin ficha' : 'se consulta al generar');
+  const listEl = $('#shareDocsList');
+  listEl.innerHTML = docs.length
+    ? docs.map((a) => `<label class="pac-share-doc-item"><input type="checkbox" class="pac-share-doc-cb" value="${esc(a.id)}" checked><span>${pacDocIcon(a.mime, a.name)} ${esc(a.name)} <small class="muted">(${esc(fmtBytes(a.size))})</small></span></label>`).join('')
+    : '<span class="hint" style="font-size:.75rem">Sin documentos cargados para este paciente.</span>';
+  $('#shareDocs').dispatchEvent(new Event('change'));
+  $('#pacShareModal').classList.add('open');
+}
+$('#shareDocs').addEventListener('change', (e) => {
+  const list = $('#shareDocsList');
+  if (list) list.style.opacity = e.target.checked ? '1' : '.45';
+});
+function pacSelectionFromUI() {
+  const docsChecked = $$('#shareDocsList .pac-share-doc-cb:checked').map((cb) => cb.value);
+  return {
+    datos: $('#shareDatos').checked,
+    hc: $('#shareHc').checked,
+    armon: $('#shareArmon').checked,
+    rx: $('#shareRx').checked,
+    antesDespues: $('#shareAntes').checked,
+    docs: $('#shareDocs').checked ? docsChecked : [],
+  };
+}
+const pacSelectionAll = () => ({ datos: true, hc: true, armon: true, rx: true, antesDespues: true, docs: 'all' });
+
+const pacHumanize = (key) => String(key).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+const pacIsDataUri = (v) => typeof v === 'string' && /^data:[^,]{0,80};base64/i.test(v);
+function pacFormatValue(v) {
+  if (v == null) return '';
+  if (typeof v === 'boolean') return v ? 'Sí' : 'No';
+  if (Array.isArray(v)) return v.map(pacFormatValue).filter(Boolean).join(', ');
+  if (typeof v === 'object') {
+    return Object.entries(v)
+      .map(([k, x]) => { const f = pacFormatValue(x); return f ? `${pacHumanize(k)}: ${f}` : ''; })
+      .filter(Boolean).join(' · ');
+  }
+  const s = String(v).trim();
+  return pacIsDataUri(s) ? '' : s;
+}
+const PAC_FACE_LABEL = { vestibular: 'vestibular', lingual: 'lingual/palatina', mesial: 'mesial', distal: 'distal', oclusal: 'oclusal' };
+const PAC_COLOR_LABEL = { red: 'rojo (por realizar)', blue: 'azul (realizado)' };
+function pacOdontogramLines(marcas) {
+  const lines = [];
+  for (const [tooth, st] of Object.entries(marcas || {})) {
+    if (!st || typeof st !== 'object') continue;
+    const bits = [];
+    for (const [face, color] of Object.entries(st.faces || {})) {
+      if (color) bits.push(`${PAC_FACE_LABEL[face] || face} en ${PAC_COLOR_LABEL[color] || color}`);
+    }
+    if (st.ausente) bits.push('ausente');
+    if (st.corona) bits.push('corona');
+    if (st.fija) bits.push('prótesis fija');
+    if (st.removible) bits.push('prótesis removible');
+    if (bits.length) lines.push(`Diente ${tooth}: ${bits.join(' · ')}`);
+  }
+  return lines;
+}
+function pacClinicalRows(data) {
+  const rows = [];
+  for (const [k, v] of Object.entries(data || {})) {
+    if (k.startsWith('__')) continue;
+    const val = pacFormatValue(v);
+    if (val) rows.push({ label: pacHumanize(k), value: val });
+  }
+  return rows;
+}
+
+async function pacGenerateSharePdf(p, sel) {
+  const ok = await arEnsurePdfLibs();
+  if (!ok) throw new Error('jspdf');
+  /* traer fichas guardadas (siempre frescas al compartir) */
+  const recO = sel.hc ? await pacFetchClinical(p.id, 'odontologia').catch(() => null) : null;
+  const recA = sel.armon ? await pacFetchClinical(p.id, 'armonizacion').catch(() => null) : null;
+  const assets = pacAssetsOf(p.id);
+  const rxList = sel.rx ? assets.filter((a) => a.kind === 'rx' && pacIsImage(a)) : [];
+  const antesList = sel.antesDespues ? assets.filter((a) => a.kind === 'antes' && pacIsImage(a)) : [];
+  const despuesList = sel.antesDespues ? assets.filter((a) => a.kind === 'despues' && pacIsImage(a)) : [];
+  const allDocs = assets.filter((a) => a.kind === 'documento');
+  const docs = sel.docs === 'all' ? allDocs : (Array.isArray(sel.docs) ? allDocs.filter((a) => sel.docs.includes(a.id)) : []);
+
+  const jsPDFCtor = window.jspdf.jsPDF;
+  const pdf = new jsPDFCtor({ unit: 'pt', format: 'a4', compress: true, orientation: 'portrait' });
+  const W = 595.276, H = 841.89, M = 46, CW = W - M * 2;
+  const BORDO = [94, 18, 36], TEXTO = [64, 34, 43], SOFT = [131, 98, 109], LINE = [233, 217, 207];
+  let y = 0;
+  const todayStr = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const ensureSpace = (needed) => { if (y + needed > H - 58) { pdf.addPage(); y = 58; pacPdfMiniHeader(pdf, p, M, W, SOFT); } };
+  const sectionTitle = (txt) => {
+    ensureSpace(34);
+    pdf.setFillColor(243, 232, 225);
+    pdf.rect(M, y, CW, 21, 'F');
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(BORDO[0], BORDO[1], BORDO[2]);
+    pdf.text(txt.toUpperCase(), M + 8, y + 14);
+    y += 30;
+  };
+  const row = (label, value) => {
+    const val = String(value || '').trim(); if (!val) return;
+    ensureSpace(24);
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+    pdf.text(String(label).toUpperCase(), M, y);
+    y += 10;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(TEXTO[0], TEXTO[1], TEXTO[2]);
+    for (const line of pdf.splitTextToSize(val, CW)) { ensureSpace(12); pdf.text(line, M, y); y += 12.5; }
+    y += 4;
+  };
+  const addImageFitted = async (asset, caption, maxW, maxH) => {
+    try {
+      const img = await pacLoadImage(pacDataUrl(asset));
+      const iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+      const scale = Math.min(maxW / iw, maxH / ih, 1);
+      const w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+      ensureSpace(h + 20);
+      const type = /^data:image\/png/i.test(pacDataUrl(asset)) ? 'PNG' : 'JPEG';
+      pdf.addImage(pacDataUrl(asset), type, M + (CW - w) / 2, y, w, h, undefined, 'FAST');
+      y += h + 3;
+      if (caption) {
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+        pdf.text(caption, M + CW / 2, y + 8, { align: 'center' });
+        y += 12;
+      }
+      y += 6;
+      return true;
+    } catch (e) { console.warn('imagen no incrustable en PDF', asset && asset.name, e); return false; }
+  };
+
+  /* ---------- portada / encabezado ---------- */
+  pdf.setFillColor(BORDO[0], BORDO[1], BORDO[2]);
+  pdf.rect(0, 0, W, 92, 'F');
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(17);
+  pdf.text('Od. Pabla Bonaudi', M, 36);
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+  pdf.text('Odontología · Armonización Orofacial — Córdoba', M, 52);
+  pdf.setFontSize(8);
+  pdf.setTextColor(228, 200, 122);
+  pdf.text('Ficha clínica compartida con otro profesional', M, 68);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(todayStr, W - M, 36, { align: 'right' });
+  y = 118;
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(21); pdf.setTextColor(TEXTO[0], TEXTO[1], TEXTO[2]);
+  pdf.text(p.nombre || 'Paciente', M, y);
+  y += 16;
+  pdf.setDrawColor(LINE[0], LINE[1], LINE[2]); pdf.setLineWidth(1); pdf.line(M, y, W - M, y);
+  y += 18;
+
+  /* ---------- datos del paciente ---------- */
+  if (sel.datos) {
+    const visits = patientVisits(p);
+    const last = visits.length ? visits.map((v) => v.date).sort().slice(-1)[0] : null;
+    sectionTitle('Datos del paciente');
+    row('Nombre y apellido', p.nombre);
+    row('Teléfono', p.telefono);
+    row('Área', AREA_LABEL[p.area] || p.area);
+    row('Tratamiento de interés', p.tratamiento);
+    row('Turnos registrados', `${visits.length}${last ? ` · último ${prettyDateShort(last)}` : ''}`);
+    if (p.notas) row('Notas', p.notas);
+  }
+
+  /* ---------- historia clínica odontológica ---------- */
+  if (sel.hc) {
+    sectionTitle('Historia clínica odontológica');
+    if (!recO) {
+      row('Estado', 'Sin ficha guardada en el sistema.');
+    } else {
+      row('Última actualización', pacDateShort(recO.updated_at));
+      for (const r of pacClinicalRows(recO.data)) row(r.label, r.value);
+      const marcas = pacOdontogramLines(recO.data && recO.data.__marcas);
+      if (marcas.length) {
+        ensureSpace(20);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+        pdf.text('ODONTOGRAMA (CONVENCIÓN: ROJO = POR REALIZAR · AZUL = REALIZADO)', M, y); y += 11;
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(TEXTO[0], TEXTO[1], TEXTO[2]);
+        for (const ln of marcas) { ensureSpace(13); pdf.text(ln, M + 4, y); y += 13; }
+      }
+    }
+  }
+
+  /* ---------- historia de armonización ---------- */
+  if (sel.armon) {
+    sectionTitle('Historia de armonización orofacial');
+    if (!recA) {
+      row('Estado', 'Sin ficha guardada en el sistema.');
+    } else {
+      row('Última actualización', pacDateShort(recA.updated_at));
+      for (const r of pacClinicalRows(recA.data)) row(r.label, r.value);
+    }
+  }
+
+  /* ---------- radiografías ---------- */
+  if (sel.rx) {
+    sectionTitle(`Radiografías (${rxList.length})`);
+    if (!rxList.length) row('Radiografías', 'Sin radiografías cargadas.');
+    for (const a of rxList) {
+      const okImg = await addImageFitted(a, `${pacDateShort(a.createdAt)} · ${a.name}`, CW, 300);
+      if (!okImg) row('Imagen no incrustada', `${a.name} — ${fmtBytes(a.size)} (descargala desde el panel).`);
+    }
+  }
+
+  /* ---------- antes y después ---------- */
+  if (sel.antesDespues) {
+    sectionTitle(`Antes y después (${antesList.length + despuesList.length})`);
+    if (!antesList.length && !despuesList.length) row('Antes y después', 'Sin fotos cargadas.');
+    for (const a of antesList) {
+      const okImg = await addImageFitted(a, `ANTES · ${pacDateShort(a.createdAt)}`, CW, 260);
+      if (!okImg) row('Antes (no incrustada)', `${a.name} — ${fmtBytes(a.size)}`);
+    }
+    for (const a of despuesList) {
+      const okImg = await addImageFitted(a, `DESPUÉS · ${pacDateShort(a.createdAt)}`, CW, 260);
+      if (!okImg) row('Después (no incrustada)', `${a.name} — ${fmtBytes(a.size)}`);
+    }
+  }
+
+  /* ---------- documentos ---------- */
+  if (docs.length) {
+    sectionTitle(`Documentos adjuntos (${docs.length})`);
+    for (const a of docs) {
+      if (pacIsImage(a)) {
+        const okImg = await addImageFitted(a, `${a.name} · ${pacDateShort(a.createdAt)}`, CW, 300);
+        if (okImg) continue;
+      }
+      /* placeholder para PDF/Word/etc. */
+      ensureSpace(64);
+      pdf.setDrawColor(LINE[0], LINE[1], LINE[2]); pdf.setFillColor(250, 245, 240);
+      pdf.roundedRect(M, y, CW, 52, 6, 6, 'FD');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(TEXTO[0], TEXTO[1], TEXTO[2]);
+      pdf.text(pdf.splitTextToSize(a.name || 'Documento', CW - 90), M + 10, y + 16);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+      pdf.text(`${fmtBytes(a.size)} · ${pacDateShort(a.createdAt)}`, M + 10, y + 30);
+      pdf.text('Archivo no-imagen: contenido no incrustado en el PDF.', M + 10, y + 42);
+      y += 60;
+    }
+  }
+
+  /* ---------- pie en todas las páginas ---------- */
+  const total = pdf.getNumberOfPages();
+  for (let i = 1; i <= total; i++) {
+    pdf.setPage(i);
+    pdf.setDrawColor(LINE[0], LINE[1], LINE[2]); pdf.setLineWidth(0.75); pdf.line(M, H - 38, W - M, H - 38);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+    pdf.text('Od. Pabla Bonaudi · Odontología y Armonización · WhatsApp 351 216 6540', M, H - 24);
+    pdf.text(`Página ${i} de ${total}`, W - M, H - 24, { align: 'right' });
+    pdf.text('Documento con datos de salud — uso profesional exclusivo.', M, H - 13.5);
+  }
+  return pdf.output('blob');
+}
+function pacPdfMiniHeader(pdf, p, M, W, SOFT) {
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+  pdf.text(`Ficha compartida — ${p.nombre || 'Paciente'}`, M, 32);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(new Date().toLocaleDateString('es-AR'), W - M, 32, { align: 'right' });
+  pdf.setDrawColor(233, 217, 207); pdf.setLineWidth(0.5); pdf.line(M, 38, W - M, 38);
+}
+
+async function pacSharePdf(p, sel) {
+  const filename = `Ficha-${pacShareSlug(p.nombre)}.pdf`;
+  const title = `Ficha de ${p.nombre || 'paciente'} — Od. Pabla Bonaudi`;
+  const blob = await pacGenerateSharePdf(p, sel);
+  let handled = false;
+  try {
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title });
+      handled = true;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') handled = true;
+  }
+  if (!handled) {
+    download(filename, blob, 'application/pdf');
+    toast('PDF descargado — adjuntalo donde quieras ✓');
+  }
+}
+async function pacRunShare(sel) {
+  const p = (store.patients || []).find((x) => x.id === pacSharePatientId); if (!p) return;
+  const btns = [$('#pacShareAllBtn'), $('#pacShareSelectBtn')];
+  const labels = btns.map((b) => b.textContent);
+  btns.forEach((b) => { b.disabled = true; });
+  const active = document.activeElement; if (active && active.blur) active.blur();
+  ($('#pacShareAllBtn').textContent = sel.docs === 'all' ? 'Generando TODO…' : 'Generando…');
+  try {
+    await pacSharePdf(p, sel);
+    $('#pacShareModal').classList.remove('open');
+  } catch (e) {
+    console.error(e);
+    toast(e && e.message === 'jspdf' ? 'No pude cargar el generador de PDF. Revisá tu conexión.' : 'No pude generar el PDF. Probá de nuevo.');
+  } finally {
+    btns.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+  }
+}
+$('#pacShareAllBtn').addEventListener('click', () => pacRunShare(pacSelectionAll()));
+$('#pacShareSelectBtn').addEventListener('click', () => {
+  const sel = pacSelectionFromUI();
+  const nothing = !sel.datos && !sel.hc && !sel.armon && !sel.rx && !sel.antesDespues && !(Array.isArray(sel.docs) && sel.docs.length);
+  if (nothing) { toast('Elegí al menos un apartado para compartir.'); return; }
+  pacRunShare(sel);
+});
+
+/* carga inicial de archivos (si la tabla ya existe) */
+updatePacSetupVisibility();
+
 </script>
 <script>
 'use strict';

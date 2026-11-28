@@ -64,8 +64,23 @@ const waIcon = (size = 18) =>
 
 const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
+/* ---------- Mini tarjetas para el celular (vuelta de las áreas) ---------- */
+const miniReserveSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
+function renderMinis(area) {
+  const el = document.getElementById('miniScroll-' + area);
+  if (!el) return;
+  el.innerHTML = SERVICES[area].map((s) => `
+    <article class="mini-card" role="listitem">
+      <div class="mini-card-icon">${iconSvg(s.icon)}</div>
+      <h4>${esc(s.name)}</h4>
+      <p>${esc(s.desc)}</p>
+      <button type="button" class="mini-card-book" data-book-open data-book-area="${esc(area)}" data-book-treatment="${esc(s.name)}">${miniReserveSvg}Reservar</button>
+    </article>`).join('');
+}
+
 /* ---------- Render de tarjetas de tratamientos ---------- */
 function renderCards(gridId, area) {
+  renderMinis(area);
   const grid = document.getElementById(gridId);
   if (!grid) return;
   grid.innerHTML = SERVICES[area].map((s) => `
@@ -303,13 +318,16 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-book-turnero]')) {
     const p = pendingBooking;
-    closeBookModal();
-    if (p?.area) {
-      selectArea(p.area, p.treatment || undefined);
-      document.getElementById('turnos')?.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      document.getElementById('turnos')?.scrollIntoView({ behavior: 'smooth' });
+    if (isMobile()) {
+      lastTrigger = null; /* la hoja toma el foco; el popup no lo devuelve */
+      closeBookModal();
+      pendingBooking = p; /* se usa al abrir la hoja */
+      setTimeout(() => { openTurnosSheet(p, null); }, 330); /* deja terminar la animación de salida del popup */
+      return;
     }
+    closeBookModal();
+    if (p?.area) selectArea(p.area, p.treatment || undefined);
+    document.getElementById('turnos')?.scrollIntoView({ behavior: 'smooth' });
     return;
   }
   if (e.target.closest('[data-book-wa]')) {
@@ -546,4 +564,111 @@ function celebrateBooking() {
     entries.forEach((en) => copito.classList.toggle('copito-off', en.isIntersecting));
   }, { threshold: 0.02, rootMargin: '0px 0px 32px 0px' });
   io.observe(footer);
+})();
+
+/* ============================================================
+   Celular (<= 900px): tarjetas volteables + turnero como hoja
+   ============================================================ */
+const mqMobile = window.matchMedia('(max-width: 900px)');
+const isMobile = () => mqMobile.matches;
+
+function setFlipped(wrap, flipped) {
+  if (!wrap) return;
+  wrap.classList.toggle('flipped', flipped);
+  const front = wrap.querySelector('.area-card');
+  const back = wrap.querySelector('.area-back');
+  if (front) front.setAttribute('aria-expanded', String(flipped));
+  if (back) back.setAttribute('aria-hidden', String(!flipped));
+}
+function toggleFlip(card) {
+  const wrap = card.closest('.area-flip');
+  if (!wrap) return;
+  setFlipped(wrap, !wrap.classList.contains('flipped'));
+}
+function flipToArea(area) {
+  const wrap = document.querySelector(`.area-flip[data-flip-wrap="${area}"]`);
+  if (!wrap) return;
+  setFlipped(wrap, true);
+  document.getElementById('areas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeMobileNav() {
+  document.getElementById('navLinks')?.classList.remove('open');
+  document.getElementById('hamburger')?.classList.remove('active');
+  document.getElementById('hamburger')?.setAttribute('aria-expanded', 'false');
+}
+
+/* ----- un solo delegado: vuelta de tarjetas + enlaces internos en el celular ----- */
+document.addEventListener('click', (e) => {
+  /* 1) vuelta con el botón redondo de atrás */
+  const flipClose = e.target.closest('[data-flip-close]');
+  if (flipClose) {
+    const wrap = flipClose.closest('.area-flip');
+    setFlipped(wrap, false);
+    wrap?.querySelector('.area-card')?.focus({ preventScroll: true });
+    return;
+  }
+  if (!isMobile()) return; /* desktop: todo como siempre */
+  /* 2) tocar la tarjeta de área => se da vuelta */
+  const card = e.target.closest('.area-card[data-flip]');
+  if (card) { e.preventDefault(); toggleFlip(card); return; }
+  /* 3) anclas internas que mueven contenido dentro de la misma pantalla */
+  const a = e.target.closest('a[href^="#"]');
+  if (a) {
+    const hash = a.getAttribute('href');
+    if (hash === '#odontologia' || hash === '#armonizacion') {
+      e.preventDefault(); closeMobileNav(); flipToArea(hash.slice(1)); return;
+    }
+    if (hash === '#turnos') { e.preventDefault(); closeMobileNav(); openBookModal(null, a); return; }
+  }
+});
+
+/* ----- turnero como hoja (bottom sheet) ----- */
+const turnosSection = document.getElementById('turnos');
+const turneroBackdrop = document.getElementById('turneroBackdrop');
+const turneroCloseBtn = document.getElementById('turneroSheetClose');
+let turneroLastTrigger = null;
+function openTurnosSheet(pending, trigger) {
+  if (!turnosSection) return;
+  turneroLastTrigger = trigger || null;
+  if (pending && pending.area) selectArea(pending.area, pending.treatment || undefined);
+  turnosSection.classList.add('sheet-open');
+  turnosSection.setAttribute('aria-hidden', 'false');
+  turneroBackdrop?.classList.add('show');
+  document.body.classList.add('sheet-open');
+  setTimeout(() => turneroCloseBtn?.focus({ preventScroll: true }), 80);
+}
+function closeTurnosSheet() {
+  if (!turnosSection || !turnosSection.classList.contains('sheet-open')) return;
+  turnosSection.classList.remove('sheet-open');
+  turnosSection.setAttribute('aria-hidden', 'true');
+  turneroBackdrop?.classList.remove('show');
+  document.body.classList.remove('sheet-open');
+  const restore = turneroLastTrigger; turneroLastTrigger = null;
+  restore?.focus?.({ preventScroll: true });
+}
+turneroCloseBtn?.addEventListener('click', closeTurnosSheet);
+turneroBackdrop?.addEventListener('click', closeTurnosSheet);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  closeTurnosSheet();
+  document.querySelectorAll('.area-flip.flipped').forEach((w) => setFlipped(w, false));
+});
+
+/* ----- init + cambio de viewport: al pasar a desktop, limpiar estados del celular ----- */
+(function initMobileSheet() {
+  const sec = document.getElementById('turnos');
+  const apply = (matches) => { if (matches && sec) sec.setAttribute('aria-hidden', 'true'); };
+  if (isMobile()) apply(true);
+  const onChange = (e) => {
+    if (!e.matches) {
+      closeTurnosSheet();
+      sec && sec.removeAttribute('aria-hidden');
+      document.querySelectorAll('.area-flip.flipped').forEach((w) => setFlipped(w, false));
+    } else {
+      apply(true);
+    }
+  };
+  if (mqMobile.addEventListener) mqMobile.addEventListener('change', onChange);
+  else if (mqMobile.addListener) mqMobile.addListener(onChange);
 })();

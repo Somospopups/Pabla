@@ -200,17 +200,18 @@ tbody tr:hover{background:var(--nude)}
 @media (max-width:960px){
   .layout{grid-template-columns:1fr}
   .hamburger{display:flex}
-  .side{position:fixed;left:0;right:0;top:var(--adm-top,60px);height:auto;max-height:calc(100vh - var(--adm-top,60px) - .5rem);background:var(--vino);display:none;flex-direction:column;align-items:stretch;gap:.12rem;padding:.55rem .6rem .8rem;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 24px 44px rgba(42,6,17,.5);border-bottom:1px solid rgba(253,243,236,.14);z-index:59}
+  .side{position:fixed;left:0;right:0;top:var(--adm-top,60px);height:auto;max-height:calc(100vh - var(--adm-top,60px) - .5rem);max-height:calc(100dvh - var(--adm-top,60px) - .5rem);background:var(--vino);display:none;flex-direction:column;align-items:stretch;gap:.1rem;padding:.55rem .6rem calc(.8rem + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 24px 44px rgba(42,6,17,.5);border-bottom:1px solid rgba(253,243,236,.14);z-index:59;border-radius:0 0 18px 18px}
   .side.open{display:flex}
-  .side-title{display:block;padding:.4rem .7rem .05rem}
-  .only-mobile.side-title{padding-top:.6rem}
+  @media (max-height:760px){.side{gap:.12rem;padding-top:.4rem}.nav-btn{min-height:36px;padding:.28rem .7rem;font-size:.86rem}.side-title{padding:.25rem .7rem .02rem}.side-actions{padding-top:.35rem;margin-top:.25rem}}
+  .side-title{display:block;padding:.26rem .7rem .02rem;flex:none}
+  .only-mobile.side-title{padding-top:.45rem}
   .hide-mobile{display:none !important}
   .only-mobile{display:block}
-  .side-actions{display:flex;flex-direction:column;gap:.12rem;border-top:1px solid rgba(253,243,236,.14);padding-top:.5rem;margin-top:.35rem}
+  .side-actions{display:flex;flex-direction:column;gap:.12rem;border-top:1px solid rgba(253,243,236,.14);padding-top:.35rem;margin-top:.25rem}
   .side-logout{color:#f3c1b8}
   .side-logout:hover{color:#ffdad2}
   .side-foot{display:none}
-  .nav-btn{flex:none;width:100%;align-items:center;justify-content:flex-start;gap:.6rem;height:auto;min-height:46px;padding:.55rem .7rem;border-radius:12px;white-space:nowrap;font-size:.92rem;text-align:left}
+  .nav-btn{flex:none;width:100%;align-items:center;justify-content:flex-start;gap:.6rem;height:auto;min-height:36px;padding:.26rem .7rem;border-radius:11px;white-space:nowrap;font-size:.88rem;text-align:left}
   .nav-btn svg{opacity:.9}
   .content{padding:1rem .85rem}
   .agenda-grid{grid-template-columns:1fr}
@@ -226,6 +227,10 @@ tbody tr:hover{background:var(--nude)}
 .tarj-row{display:grid;grid-template-columns:60px 1fr auto;gap:.75rem;align-items:center;border:1px solid var(--nude-2);border-radius:14px;padding:.55rem .65rem;background:var(--crema)}
 .tarj-row.oculta{opacity:.55}
 .tarj-icon{width:54px;height:54px;border-radius:12px;background:var(--nude);display:grid;place-items:center;color:var(--bordo)}
+.tarj-icon-img{width:54px;height:54px;border-radius:12px;object-fit:cover;border:1px solid var(--nude-2)}
+.blog-cover-preview{position:relative;display:inline-block;margin-top:.15rem}
+.blog-cover-preview img{width:280px;max-width:100%;height:150px;object-fit:cover;border-radius:14px;border:1px solid var(--nude-2)}
+.blog-cover-preview .thumb-btn{position:absolute;top:.4rem;right:.4rem;width:34px;height:34px;border:none;border-radius:50%;background:rgba(20,20,20,.6);color:#fff;cursor:pointer;font-size:.95rem}
 .tarj-name{font-weight:600;color:var(--vino);font-size:.92rem}
 .tarj-desc{font-size:.8rem;color:var(--texto-suave);margin:.15rem 0;line-height:1.4}
 .tarj-meta{font-size:.7rem;color:var(--texto-suave);display:flex;gap:.45rem;align-items:center;margin-top:.15rem}
@@ -619,6 +624,7 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
     <button class="nav-btn" data-tab="precios"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3H5a2 2 0 0 0-2 2v4.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.59z"/><circle cx="7.5" cy="7.5" r=".5"/></svg>Precios</button>
     <button class="nav-btn" data-tab="aranceles"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9.3 15.4 11.4 17.5 15 12.5"/></svg>Aranceles CO</button>
     <button class="nav-btn" data-tab="tarjetas"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7.6" height="7.2" rx="1.8"/><rect x="13.4" y="4" width="7.6" height="7.2" rx="1.8"/><rect x="3" y="14" width="7.6" height="7.2" rx="1.8"/><rect x="13.4" y="14" width="7.6" height="7.2" rx="1.8"/></svg>Tarjetas</button>
+    <button class="nav-btn" data-tab="blog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L10 16l-4 1 1-4L16.5 3.5z"/></svg>Blog</button>
     <button class="nav-btn" data-tab="gastos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-2-1.2-2 1.2-2-1.2L10 22l-2-1.2L6 22z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>Gastos de insumos</button>
     <button class="nav-btn" data-tab="ingresos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Ingresos</button>
     <button class="nav-btn" data-tab="balance"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7l-3 6a5.5 5.5 0 0 0 6 0L5 7zM19 7l-3 6a5.5 5.5 0 0 0 6 0l-3-6zM8 21h8"/></svg>Balance</button>
@@ -834,12 +840,43 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
         </div>
       </div>
 
+      <div class="panel setup-missing" id="tarjetasUpgradeNotice" hidden>
+        <div class="panel-body">
+          <h2 style="margin:0 0 .4rem">Falta un paso único: activar “Texto detallado” y “Fotos”</h2>
+          <p class="hint" style="margin-top:0">Tu tabla <code>treatments</code> todavía no tiene el texto detallado ni la tabla de fotos. Copiá este SQL, pegalo en el editor SQL de Supabase y tocá RUN. Después recargá el panel. (No toca ni borra nada de lo que ya está.)</p>
+          <pre id="tarjetasUpgradeSqlPre" class="sql-block"></pre>
+          <button class="btn btn-line btn-sm" id="copyTarjetasUpgradeSqlBtn" type="button">Copiar SQL</button>
+        </div>
+      </div>
+
       <div class="panel"><div class="panel-head"><h2>Odontología</h2><span class="muted" id="tarjetasOdontoCount"></span></div>
         <div class="panel-body tarjetas-list" id="tarjetasOdontoList"></div></div>
       <div class="panel"><div class="panel-head"><h2>Armonización Orofacial</h2><span class="muted" id="tarjetasArmoCount"></span></div>
         <div class="panel-body tarjetas-list" id="tarjetasArmoList"></div></div>
 
       <p class="hint">Las tarjetas se muestran en la web pública. “Ocultar” las saca del sitio sin borrarlas; el tacho las elimina para siempre. El botón “Reservar turno” de cada tarjeta usa el nombre que cargues acá.</p>
+    </section>
+
+    <!-- ════ BLOG ════ -->
+    <section class="page" id="page-blog">
+      <div class="page-head">
+        <div><h1>Blog</h1><p>Los artículos que escribís aparecen en la sección Blog del sitio público. Los cambios se publican solos en segundos.</p></div>
+        <button class="btn btn-bordo" id="addBlogBtn" type="button">+ Nuevo artículo</button>
+      </div>
+
+      <div class="panel setup-missing" id="blogSetupNotice" hidden>
+        <div class="panel-body">
+          <h2 style="margin:0 0 .4rem">Falta un paso único: crear las tablas en la nube</h2>
+          <p class="hint" style="margin-top:0">Todavía no existen las tablas <code>blog_posts</code> y <code>blog_assets</code>. Copiá el SQL, pegalo en el editor SQL de Supabase y tocá RUN. Después recargá el panel. (No toca ni borra nada de lo que ya está.)</p>
+          <pre id="blogSqlPre" class="sql-block"></pre>
+          <button class="btn btn-line btn-sm" id="copyBlogSqlBtn" type="button">Copiar SQL</button>
+        </div>
+      </div>
+
+      <div class="panel"><div class="panel-head"><h2>Artículos</h2><span class="muted" id="blogCount"></span></div>
+        <div class="panel-body tarjetas-list" id="blogList"></div></div>
+
+      <p class="hint">“Ocultar” saca el artículo del sitio sin borrarlo; el tacho lo elimina para siempre (junto con sus fotos). El texto se separa en párrafos dejando una línea en blanco. Las fotos del artículo se muestran al final del mismo.</p>
     </section>
 
     <!-- ════ GASTOS ════ -->
@@ -1433,6 +1470,17 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
         </div>
         <div class="field"><label class="f" for="tarjName">Nombre de la tarjeta *</label><input class="input" id="tarjName" required maxlength="90" placeholder="Ej.: Blanqueamiento dental" /></div>
         <div class="field"><label class="f" for="tarjDescr">Descripción corta</label><textarea class="input" id="tarjDescr" rows="2" maxlength="160" placeholder="Una línea que explica el tratamiento…"></textarea></div>
+        <div class="field"><label class="f" for="tarjDetails">Texto detallado <span class="muted">(opcional)</span></label><textarea class="input" id="tarjDetails" rows="5" maxlength="3000" placeholder="Explicá el tratamiento en detalle: en qué consiste, para quién es, duración, cuidados, resultados… La web lo muestra al tocar “Más detalle”."></textarea><p class="hint" id="tarjDetailsHint" hidden>Falta el paso único de la base (ver aviso amarillo); hasta entonces el texto detallado no se guarda.</p></div>
+        <div class="field" id="tarjPhotosBlock">
+          <label class="f">Fotos del tratamiento <span class="muted">(opcional)</span></label>
+          <div id="tarjPhotosGrid"></div>
+          <div style="display:flex;gap:.5rem;align-items:center;margin-top:.45rem;flex-wrap:wrap">
+            <button class="btn btn-line btn-sm" id="tarjPhotoUploadBtn" type="button">+ Subir foto</button>
+            <input type="file" id="tarjPhotoInput" accept="image/*" hidden multiple />
+            <span class="hint" id="tarjPhotosHint" style="margin:0">Guardá la tarjeta primero y después subí las fotos.</span>
+            <span class="hint" id="tarjPhotosCount" style="margin:0"></span>
+          </div>
+        </div>
         <div class="field"><label class="f">Vista previa del ícono</label>
           <div class="tarj-preview"><span class="tarj-icon" id="tarjIconPreview"></span><span class="hint" style="margin:0">Así se verá en la web.</span></div>
         </div>
@@ -1440,6 +1488,49 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
       <div class="modal-foot">
         <button class="btn btn-line" data-close-modal type="button">Cancelar</button>
         <button class="btn btn-bordo" type="submit">Guardar tarjeta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="blogModal" role="dialog" aria-modal="true" aria-label="Artículo del blog">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" style="max-width:620px">
+    <div class="modal-head"><h3 id="blogModalTitle">Nuevo artículo</h3><button class="close-x" data-close-modal type="button">✕</button></div>
+    <form id="blogForm">
+      <div class="modal-body">
+        <div class="field"><label class="f" for="blogTitle">Título *</label><input class="input" id="blogTitle" required maxlength="140" placeholder="Ej.: ¿Por qué me sangran las encías?" /></div>
+        <div class="grid2">
+          <div class="field"><label class="f" for="blogTag">Etiqueta</label><input class="input" id="blogTag" list="blogTagList" maxlength="60" placeholder="Ej.: Odontología" /><datalist id="blogTagList"><option>Odontología</option><option>Armonización orofacial</option><option>Odontología estética</option><option>Skincare y piel</option><option>Salud bucal</option><option>Consejos del consultorio</option></datalist></div>
+          <div class="field"><label class="f" for="blogReadMin">Lectura (minutos)</label><input class="input" id="blogReadMin" type="number" min="1" max="45" step="1" value="5" /></div>
+        </div>
+        <div class="field"><label class="f" for="blogExcerpt">Extracto <span class="muted">(para la tarjeta del listado)</span></label><textarea class="input" id="blogExcerpt" rows="2" maxlength="220" placeholder="Una o dos líneas que inviten a leer…"></textarea></div>
+        <div class="field"><label class="f" for="blogBody">Texto del artículo * <span class="muted">(párrafos separados con una línea en blanco)</span></label><textarea class="input" id="blogBody" rows="9" maxlength="20000" required placeholder="Escribí el artículo acá…"></textarea></div>
+
+        <div class="field"><label class="f">Portada <span class="muted">(opcional, se achica sola)</span></label>
+          <div id="blogCoverPreview" class="blog-cover-preview" hidden><img id="blogCoverImg" alt="Portada del artículo" /><button type="button" class="thumb-btn" id="blogCoverRemoveBtn" title="Quitar portada" aria-label="Quitar portada">🗑</button></div>
+          <div style="display:flex;gap:.5rem;align-items:center;margin-top:.45rem;flex-wrap:wrap">
+            <button class="btn btn-line btn-sm" id="blogCoverUploadBtn" type="button">+ Subir portada</button>
+            <input type="file" id="blogCoverInput" accept="image/*" hidden />
+            <span class="hint" id="blogCoverHint" style="margin:0"></span>
+          </div>
+        </div>
+
+        <div class="field"><label class="f">Fotos del artículo <span class="muted">(opcional, se muestran al final)</span></label>
+          <div id="blogPhotosGrid"></div>
+          <div style="display:flex;gap:.5rem;align-items:center;margin-top:.45rem;flex-wrap:wrap">
+            <button class="btn btn-line btn-sm" id="blogPhotoUploadBtn" type="button">+ Subir foto</button>
+            <input type="file" id="blogPhotoInput" accept="image/*" hidden multiple />
+            <span class="hint" id="blogPhotosHint" style="margin:0"></span>
+            <span class="hint" id="blogPhotosCount" style="margin:0"></span>
+          </div>
+        </div>
+
+        <div class="field"><label class="sino-opt" style="font-size:.85rem"><input type="checkbox" id="blogPublished" checked /> Visible en el sitio (publicado)</label></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-line" data-close-modal type="button">Cancelar</button>
+        <button class="btn btn-bordo" type="submit">Guardar artículo</button>
       </div>
     </form>
   </div>
@@ -1612,11 +1703,18 @@ const MAP = {
     toStore: (r) => ({ id: r.id, date: r.date, concepto: r.concepto, area: r.area ?? 'odontologia', medio: r.medio ?? 'Efectivo', paciente: r.paciente ?? '', montoCents: Number(r.monto_cents || 0), createdAt: r.created_at }),
     toRow: (o) => ({ id: o.id, date: o.date, concepto: o.concepto, area: o.area, medio: o.medio, paciente: o.paciente, monto_cents: o.montoCents, created_at: o.createdAt || new Date().toISOString() }) },
   treatments: { table: 'treatments',
-    toStore: (r) => ({ id: r.id, area: r.area ?? 'odontologia', name: r.name, descr: r.descr ?? '', icon: r.icon || 'limpieza', sort: r.sort ?? 100, active: r.active !== false, createdAt: r.created_at }),
-    toRow: (o) => ({ id: o.id, area: o.area, name: o.name, descr: o.descr ?? '', icon: o.icon || 'limpieza', sort: o.sort ?? 100, active: o.active !== false, created_at: o.createdAt || new Date().toISOString() }) },
+    toStore: (r) => ({ id: r.id, area: r.area ?? 'odontologia', name: r.name, descr: r.descr ?? '', details: r.details ?? '', icon: r.icon || 'limpieza', sort: r.sort ?? 100, active: r.active !== false, createdAt: r.created_at }),
+    toRow: (o) => {
+      const row = { id: o.id, area: o.area, name: o.name, descr: o.descr ?? '', icon: o.icon || 'limpieza', sort: o.sort ?? 100, active: o.active !== false, created_at: o.createdAt || new Date().toISOString() };
+      if (treatDetailsAvailable !== false) row.details = o.details ?? '';
+      return row;
+    } },
   accesses: { table: 'accesses',
     toStore: (r) => ({ id: r.id, title: r.title, href: r.href, descr: r.descr ?? '', icon: r.icon || 'globe', sort: r.sort ?? 100, active: r.active !== false, createdAt: r.created_at }),
     toRow: (o) => ({ id: o.id, title: o.title, href: o.href, descr: o.descr ?? '', icon: o.icon || 'globe', sort: o.sort ?? 100, active: o.active !== false, created_at: o.createdAt || new Date().toISOString() }) },
+  blogPosts: { table: 'blog_posts',
+    toStore: (r) => ({ id: r.id, title: r.title, tag: r.tag ?? 'Odontología', excerpt: r.excerpt ?? '', body: r.body ?? '', cover: r.cover || '', readMin: r.read_min ?? 5, published: r.published !== false, sort: r.sort ?? 100, createdAt: r.created_at }),
+    toRow: (o) => ({ id: o.id, title: o.title, tag: o.tag ?? 'Odontología', excerpt: o.excerpt ?? '', body: o.body ?? '', cover: o.cover || null, read_min: o.readMin ?? 5, published: o.published !== false, sort: o.sort ?? 100, created_at: o.createdAt || new Date().toISOString() }) },
 };
 
 /* ---------- bajo nivel: auth + REST ---------- */
@@ -1713,6 +1811,10 @@ async function cloudDeleteAll(tableKey) {
 }
 
 let treatmentsAvailable = true;
+let treatDetailsAvailable = true;   /* columna details en treatments */
+let tAssetsAvailable = true;        /* tabla treatment_assets */
+let blogPostsAvailable = true;      /* tabla blog_posts */
+let blogAssetsAvailable = true;     /* tabla blog_assets */
 let accessesAvailable = true;
 const DEFAULT_TREATMENTS = [
   { area: 'odontologia', name: 'Limpieza y profilaxis dental', descr: 'Eliminación de placa y sarro, pulido y flúor para prevenir caries y encías sanas.', icon: 'limpieza', sort: 0 },
@@ -1733,7 +1835,7 @@ const DEFAULT_TREATMENTS = [
   { area: 'armonizacion', name: 'Mesoterapia y skinbooster', descr: 'Vitaminas e hidratación profunda para piel luminosa y revitalizada.', icon: 'mesoterapia', sort: 7 },
 ];
 async function fetchAll() {
-  const KEYS = ['patients', 'appointments', 'prices', 'expenses', 'incomes', 'treatments', 'accesses'];
+  const KEYS = ['patients', 'appointments', 'prices', 'expenses', 'incomes', 'treatments', 'accesses', 'blogPosts'];
   const results = {};
   const failed = [];
   await Promise.all(KEYS.map(async (k) => {
@@ -1741,6 +1843,10 @@ async function fetchAll() {
     catch (e) { console.error('fetch ' + k, e); results[k] = null; failed.push(k); }
   }));
   treatmentsAvailable = results.treatments !== null;
+  try { const r = await sbFetch('/rest/v1/treatments?select=details&limit=1'); treatDetailsAvailable = r.ok; } catch { treatDetailsAvailable = false; }
+  try { const r = await sbFetch('/rest/v1/treatment_assets?select=id&limit=1'); tAssetsAvailable = r.ok; } catch { tAssetsAvailable = false; }
+  blogPostsAvailable = results.blogPosts !== null;
+  try { const r = await sbFetch('/rest/v1/blog_assets?select=id&limit=1'); blogAssetsAvailable = r.ok; } catch { blogAssetsAvailable = false; }
   store = {
     version: 2,
     patients: (results.patients || []).map(MAP.patients.toStore),
@@ -1749,10 +1855,11 @@ async function fetchAll() {
     expenses: (results.expenses || []).map(MAP.expenses.toStore),
     incomes: (results.incomes || []).map(MAP.incomes.toStore),
     treatments: (results.treatments || []).map(MAP.treatments.toStore).sort((a, b) => a.sort - b.sort || (a.createdAt || '').localeCompare(b.createdAt || '')),
+    blogPosts: (results.blogPosts || []).map(MAP.blogPosts.toStore).sort((a, b) => a.sort - b.sort || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
   };
   accessesAvailable = results.accesses !== null;
   store.accesses = (results.accesses || []).map(MAP.accesses.toStore).sort(byAccessSort);
-  if (failed.length) toast('No se pudieron cargar: ' + failed.join(', ') + (failed.includes('treatments') ? ' (ver Tarjetas)' : '') + (failed.includes('accesses') ? ' (ver Accesos)' : ''));
+  if (failed.length) toast('No se pudieron cargar: ' + failed.join(', ') + (failed.includes('treatments') ? ' (ver Tarjetas)' : '') + (failed.includes('blogPosts') ? ' (ver Blog)' : '') + (failed.includes('accesses') ? ' (ver Accesos)' : ''));
   if (!store.prices.length && results.prices) {
     const seed = ALL_SERVICES.map((name, i) => ({ area: i < SERVICES.odontologia.length ? 'odontologia' : 'armonizacion', tratamiento: name, precioCents: null }));
     try { store.prices = await cloudInsertMany('prices', seed); } catch (e) { console.error(e); toast('No se pudo precargar la lista de precios.'); }
@@ -5144,6 +5251,25 @@ $('#exportIngresosBtn').addEventListener('click', () => {
 /* ============================================================
    Tarjetas del sitio (tratamientos publicos, editables)
    ============================================================ */
+const T_ASSETS_DDL = `create table if not exists public.treatment_assets (
+  id            uuid primary key default gen_random_uuid(),
+  treatment_id  uuid not null references public.treatments (id) on delete cascade,
+  name          text not null,
+  mime          text not null default 'image/jpeg',
+  size_bytes    integer not null default 0,
+  data          text not null,
+  created_at    timestamptz not null default now()
+);
+alter table public.treatment_assets enable row level security;
+drop policy if exists "treatment_assets_public_read" on public.treatment_assets;
+create policy "treatment_assets_public_read" on public.treatment_assets
+  for select to anon using (true);
+drop policy if exists "treatment_assets_auth_all" on public.treatment_assets;
+create policy "treatment_assets_auth_all" on public.treatment_assets
+  for all to authenticated using (true) with check (true);
+create index if not exists treatment_assets_treatment_idx on public.treatment_assets (treatment_id, created_at);
+
+`;
 const TARJETAS_SQL = `create table if not exists public.treatments (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -5156,6 +5282,7 @@ const TARJETAS_SQL = `create table if not exists public.treatments (
   created_at  timestamptz not null default now(),
   unique (user_id, area, name)
 );
+alter table public.treatments add column if not exists details text not null default '';
 
 alter table public.treatments enable row level security;
 
@@ -5178,6 +5305,58 @@ create policy "treatments_update" on public.treatments
 drop policy if exists "treatments_delete" on public.treatments;
 create policy "treatments_delete" on public.treatments
   for delete to authenticated using (auth.uid() = user_id);
+
+` + T_ASSETS_DDL + `notify pgrst, 'reload schema';`;
+
+/* Para instalaciones ya en uso: solo agrega la columna y la tabla nueva */
+const TARJETAS_UPGRADE_SQL = `alter table public.treatments add column if not exists details text not null default '';
+
+` + T_ASSETS_DDL + `notify pgrst, 'reload schema';`;
+
+/* Blog: tablas del blog (artículos + fotos de los artículos) */
+const BLOG_SQL = `create table if not exists public.blog_posts (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title       text not null,
+  tag         text not null default 'Odontología',
+  excerpt     text not null default '',
+  body        text not null default '',
+  cover       text,
+  read_min    int  not null default 5,
+  published   boolean not null default true,
+  sort        int  not null default 100,
+  created_at  timestamptz not null default now()
+);
+alter table public.blog_posts enable row level security;
+
+drop policy if exists "blog_posts_public_read" on public.blog_posts;
+create policy "blog_posts_public_read" on public.blog_posts
+  for select to anon using (published = true);
+
+drop policy if exists "blog_posts_auth_all" on public.blog_posts;
+create policy "blog_posts_auth_all" on public.blog_posts
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create table if not exists public.blog_assets (
+  id          uuid primary key default gen_random_uuid(),
+  post_id     uuid not null references public.blog_posts (id) on delete cascade,
+  name        text not null,
+  mime        text not null default 'image/jpeg',
+  size_bytes  integer not null default 0,
+  data        text not null,
+  created_at  timestamptz not null default now()
+);
+alter table public.blog_assets enable row level security;
+
+drop policy if exists "blog_assets_public_read" on public.blog_assets;
+create policy "blog_assets_public_read" on public.blog_assets
+  for select to anon using (true);
+
+drop policy if exists "blog_assets_auth_all" on public.blog_assets;
+create policy "blog_assets_auth_all" on public.blog_assets
+  for all to authenticated using (true) with check (true);
+
+create index if not exists blog_assets_post_idx on public.blog_assets (post_id, created_at);
 
 notify pgrst, 'reload schema';`;
 
@@ -5214,11 +5393,67 @@ tarjIconSelect.addEventListener('change', () => { tarjIconPreview.innerHTML = ta
 
 function byTarjetaSort(a, b) { return (a.sort - b.sort) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')); }
 
+/* ---------- Tarjetas: texto detallado + fotos (opcional) ---------- */
+const tarjDetailsInput = $('#tarjDetails');
+let tarjPhotosFor = null;     /* id de la tarjeta abierta en el modal */
+
+const tassetMapFromRow = (r) => ({ id: r.id, treatmentId: r.treatment_id, name: r.name, mime: r.mime, size: r.size_bytes || 0, data: r.data, createdAt: r.created_at });
+const tassetDataUrl = (a) => (a.data && String(a.data).startsWith('data:')) ? a.data : `data:${a.mime || 'image/jpeg'};base64,${a.data}`;
+const tassetMimeOf = (dataUrl) => { const m = String(dataUrl).match(/^data:([^;]+)/); return m ? m[1] : 'image/jpeg'; };
+
+async function tassetReload(treatmentId) {
+  try {
+    const res = await sbFetch(`/rest/v1/treatment_assets?treatment_id=eq.${encodeURIComponent(treatmentId)}&order=created_at.asc`);
+    if (res.status === 404 || res.status === 400) { tAssetsAvailable = false; updateTarjetasUpgradeVisibility(); return []; }
+    if (!res.ok) throw new Error('treatment_assets ' + res.status);
+    const rows = await res.json();
+    return (Array.isArray(rows) ? rows : []).map(tassetMapFromRow);
+  } catch (e) { console.error('treatment_assets', e); return []; }
+}
+function tassetGridHtml(list) {
+  if (!list.length) return '<p class="hint" style="margin:.3rem 0 0">Todavía no hay fotos. Subí la primera 📷</p>';
+  return `<div class="thumbs">${list.map((a) => `
+    <figure class="thumb">
+      <img class="thumb-img" src="${tassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
+      <div class="thumb-actions"><button class="thumb-btn" data-tphoto-del="${esc(a.id)}" title="Eliminar foto" aria-label="Eliminar foto">🗑</button></div>
+    </figure>`).join('')}</div>`;
+}
+async function renderTarjPhotos(treatmentId) {
+  const grid = $('#tarjPhotosGrid');
+  const countEl = $('#tarjPhotosCount');
+  if (!grid) return;
+  grid.innerHTML = '<p class="hint" style="margin:.3rem 0 0">Cargando fotos…</p>';
+  const list = await tassetReload(treatmentId);
+  grid.innerHTML = tassetGridHtml(list);
+  if (countEl) countEl.textContent = list.length ? `${list.length} foto${list.length === 1 ? '' : 's'}` : '';
+}
+function updateTarjetasUpgradeVisibility() {
+  const missing = (treatDetailsAvailable === false) || (tAssetsAvailable === false);
+  const upNotice = $('#tarjetasUpgradeNotice');
+  if (upNotice) upNotice.hidden = !treatmentsAvailable || !missing;
+  const upPre = $('#tarjetasUpgradeSqlPre');
+  if (upPre && !upPre.textContent) upPre.textContent = TARJETAS_UPGRADE_SQL;
+  if (tarjDetailsInput) {
+    tarjDetailsInput.disabled = treatDetailsAvailable === false;
+    const hint = $('#tarjDetailsHint');
+    if (hint) hint.hidden = treatDetailsAvailable !== false;
+  }
+  const upBtn = $('#tarjPhotoUploadBtn');
+  if (upBtn) upBtn.disabled = !tarjPhotosFor || tAssetsAvailable === false;
+  const pHint = $('#tarjPhotosHint');
+  if (pHint) {
+    pHint.textContent = !tarjPhotosFor
+      ? 'Guardá la tarjeta primero y después subí las fotos.'
+      : (tAssetsAvailable === false ? 'Falta el paso único de la tabla de fotos (ver aviso amarillo).' : 'Se muestran en “Más detalle” en la web.');
+  }
+}
+
 function renderTarjetas() {
   if (!store) return;
   $('#tarjetasSetupNotice').hidden = treatmentsAvailable;
   const sqlPre = $('#tarjetasSqlPre');
   if (sqlPre && !sqlPre.textContent) sqlPre.textContent = TARJETAS_SQL;
+  updateTarjetasUpgradeVisibility();
   for (const area of ['odontologia', 'armonizacion']) {
     const items = (store.treatments || []).filter((t) => t.area === area).sort(byTarjetaSort);
     tarjetasCounts[area].textContent = `${items.filter((t) => t.active).length} visibles · ${items.length} en total`;
@@ -5228,7 +5463,7 @@ function renderTarjetas() {
         <div>
           <div class="tarj-name">${esc(t.name)}</div>
           <div class="tarj-desc">${esc(t.descr || '')}</div>
-          <div class="tarj-meta">${t.active ? '<span class="badge badge-confirmado">Visible</span>' : '<span class="badge badge-pendiente">Oculta</span>'}<span>Orden ${t.sort}</span></div>
+          <div class="tarj-meta">${t.active ? '<span class="badge badge-confirmado">Visible</span>' : '<span class="badge badge-pendiente">Oculta</span>'}${t.details ? '<span class="badge badge-confirmado">Texto detallado</span>' : ''}<span>Orden ${t.sort}</span></div>
         </div>
         <div class="tarj-actions">
           <button class="icon-btn" data-tact="up" title="Subir" type="button">↑</button>
@@ -5243,12 +5478,17 @@ function renderTarjetas() {
 
 function openTarjetaModal(t) {
   tarjetaEditingId = t ? t.id : null;
+  tarjPhotosFor = t ? t.id : null;
   $('#tarjetaModalTitle').textContent = t ? 'Editar tarjeta' : 'Nueva tarjeta';
   $('#tarjArea').value = t?.area || 'odontologia';
   $('#tarjName').value = t?.name || '';
   $('#tarjDescr').value = t?.descr || '';
+  if (tarjDetailsInput) tarjDetailsInput.value = t?.details || '';
   tarjIconSelect.value = t?.icon || 'limpieza';
   tarjIconPreview.innerHTML = tarjIconSvg(tarjIconSelect.value, 26);
+  const grid = $('#tarjPhotosGrid'), countEl = $('#tarjPhotosCount');
+  if (t) renderTarjPhotos(t.id); else { grid.innerHTML = ''; if (countEl) countEl.textContent = ''; }
+  updateTarjetasUpgradeVisibility();
   openModal('#tarjetaModal');
 }
 $('#addTarjetaBtn').addEventListener('click', () => {
@@ -5259,6 +5499,46 @@ $('#copyTarjetasSqlBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(TARJETAS_SQL); toast('SQL copiado ✓'); }
   catch { toast('No pude copiar: seleccionalo del recuadro y Ctrl+C.'); }
 });
+$('#copyTarjetasUpgradeSqlBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(TARJETAS_UPGRADE_SQL); toast('SQL copiado ✓'); }
+  catch { toast('No pude copiar: seleccionalo del recuadro y Ctrl+C.'); }
+});
+$('#tarjPhotoUploadBtn').addEventListener('click', () => $('#tarjPhotoInput').click());
+$('#tarjPhotoInput').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if (!files.length) return;
+  if (!tarjPhotosFor) { toast('Guardá la tarjeta primero y después subí las fotos.'); return; }
+  if (tAssetsAvailable === false) { toast('Falta el paso único de la tabla de fotos (ver aviso amarillo).'); return; }
+  let uploaded = 0;
+  for (const file of files) {
+    if (!/^image\//i.test(file.type)) { toast(`“${file.name}” no es una imagen; la salteo.`); continue; }
+    try {
+      const dataUrl = await pacImageToResizedDataUrl(file);
+      const res = await sbFetch('/rest/v1/treatment_assets', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: { treatment_id: tarjPhotosFor, name: file.name, mime: tassetMimeOf(dataUrl), size_bytes: pacDataUrlBytes(dataUrl), data: dataUrl },
+      });
+      if (res.status === 404 || res.status === 400) { tAssetsAvailable = false; updateTarjetasUpgradeVisibility(); toast('Falta el paso único de la tabla de fotos (ver aviso amarillo).'); return; }
+      if (!res.ok) throw new Error('insert treatment_assets ' + res.status);
+      uploaded += 1;
+    } catch (err) { console.error(err); toast(`No pude subir “${file.name}”.`); }
+  }
+  if (uploaded) toast(uploaded === 1 ? 'Foto subida ✓' : `${uploaded} fotos subidas ✓`);
+  renderTarjPhotos(tarjPhotosFor);
+});
+$('#tarjPhotosGrid').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-tphoto-del]'); if (!btn) return;
+  const id = btn.dataset.tphotoDel;
+  const okDel = await showConfirm('Eliminar foto', '¿Eliminar esta foto de la tarjeta? No se puede deshacer.');
+  if (!okDel) return;
+  try {
+    const res = await sbFetch(`/rest/v1/treatment_assets?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok && res.status !== 204) throw new Error('delete treatment_assets ' + res.status);
+    toast('Foto eliminada');
+  } catch (err) { console.error(err); toast('No se pudo eliminar la foto.'); return; }
+  renderTarjPhotos(tarjPhotosFor);
+});
 $('#tarjetaForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = $('#tarjName').value.trim();
@@ -5266,21 +5546,24 @@ $('#tarjetaForm').addEventListener('submit', async (e) => {
   const descr = $('#tarjDescr').value.trim();
   const area = $('#tarjArea').value;
   const icon = tarjIconSelect.value;
+  const detailsTyped = tarjDetailsInput ? tarjDetailsInput.value.trim() : '';
+  const details = treatDetailsAvailable === false ? '' : detailsTyped;
   const done = await persist(async () => {
     if (tarjetaEditingId) {
       const t = (store.treatments || []).find((x) => x.id === tarjetaEditingId); if (!t) throw new Error('no encontrada');
-      const updated = await cloudUpdate('treatments', t.id, { ...t, name, descr, area, icon });
+      const updated = await cloudUpdate('treatments', t.id, { ...t, name, descr, details, area, icon });
       store.treatments = store.treatments.map((x) => (x.id === t.id ? updated : x));
     } else {
       const maxSort = (store.treatments || []).filter((x) => x.area === area).reduce((m, x) => Math.max(m, x.sort), -1);
-      const created = await cloudInsert('treatments', { id: uid(), area, name, descr, icon, sort: maxSort + 1, active: true, createdAt: new Date().toISOString() });
+      const created = await cloudInsert('treatments', { id: uid(), area, name, descr, details, icon, sort: maxSort + 1, active: true, createdAt: new Date().toISOString() });
       store.treatments.push(created);
     }
   }, 'No se pudo guardar la tarjeta.');
   if (!done) return;
   closeModals();
   renderTarjetas();
-  toast(tarjetaEditingId ? 'Tarjeta actualizada ✓' : 'Tarjeta creada ✓');
+  if (detailsTyped && treatDetailsAvailable === false) toast('Tarjeta guardada, pero el texto detallado necesita el paso único (ver aviso amarillo).');
+  else toast(tarjetaEditingId ? 'Tarjeta actualizada ✓' : 'Tarjeta creada ✓');
 });
 $('#page-tarjetas').addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-tact]'); if (!btn) return;
@@ -5323,6 +5606,283 @@ $('#page-tarjetas').addEventListener('click', async (e) => {
 });
 
 /* ============================================================
+   Blog: artículos públicos del sitio (editables acá)
+   ============================================================ */
+const blogListEl = $('#blogList');
+const blogCountEl = $('#blogCount');
+const blogModalTitleEl = $('#blogModalTitle');
+const blogTitleEl = $('#blogTitle');
+const blogTagEl = $('#blogTag');
+const blogExcerptEl = $('#blogExcerpt');
+const blogBodyEl = $('#blogBody');
+const blogReadMinEl = $('#blogReadMin');
+const blogPublishedEl = $('#blogPublished');
+const blogCoverPreview = $('#blogCoverPreview');
+const blogCoverImg = $('#blogCoverImg');
+const blogCoverHint = $('#blogCoverHint');
+const blogPhotosGrid = $('#blogPhotosGrid');
+const blogPhotosHint = $('#blogPhotosHint');
+const blogPhotosCount = $('#blogPhotosCount');
+const blogCoverUploadBtn = $('#blogCoverUploadBtn');
+const blogCoverInput = $('#blogCoverInput');
+const blogCoverRemoveBtn = $('#blogCoverRemoveBtn');
+const blogPhotoUploadBtn = $('#blogPhotoUploadBtn');
+const blogPhotoInput = $('#blogPhotoInput');
+let blogEditingId = null;
+let blogPhotosFor = null;        /* post abierto en el modal (para las fotos) */
+let blogCoverData = undefined;   /* undefined = conservar | string = nueva | null = quitar */
+
+const byBlogSort = (a, b) => (a.sort - b.sort) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+const blogDateShort = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return isNaN(d) ? '—' : d.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+const blogIconSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L10 16l-4 1 1-4L16.5 3.5z"/></svg>';
+
+/* redimensionar con máximos a medida (la portada 1280px, las fotos 1600px) */
+async function blogImageToDataUrl(file, maxSide, quality) {
+  const src = await pacFileToDataUrl(file);
+  try {
+    const img = await pacLoadImage(src);
+    const side = Math.max(img.naturalWidth || 1, img.naturalHeight || 1);
+    const scale = Math.min(1, maxSide / side);
+    if (scale >= 1 && /^data:image\/(jpe?g|png|webp)/i.test(src)) return src;
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', quality);
+  } catch (e) {
+    console.warn('no se pudo redimensionar, guardo el original', e);
+    return src;
+  }
+}
+
+const bassetMapFromRow = (r) => ({ id: r.id, postId: r.post_id, name: r.name, mime: r.mime, size: r.size_bytes || 0, data: r.data, createdAt: r.created_at });
+const bassetDataUrl = (a) => (a && a.data && String(a.data).startsWith('data:')) ? a.data : `data:${(a && a.mime) || 'image/jpeg'};base64,${(a && a.data) || ''}`;
+
+async function bassetReload(postId) {
+  try {
+    const res = await sbFetch(`/rest/v1/blog_assets?post_id=eq.${encodeURIComponent(postId)}&order=created_at.asc`);
+    if (res.status === 404 || res.status === 400) { blogAssetsAvailable = false; updateBlogPhotosControls(); return []; }
+    if (!res.ok) throw new Error('blog_assets ' + res.status);
+    const rows = await res.json();
+    return (Array.isArray(rows) ? rows : []).map(bassetMapFromRow);
+  } catch (e) { console.error('blog_assets', e); return []; }
+}
+function bassetGridHtml(list) {
+  if (!list.length) return '<p class="hint" style="margin:.3rem 0 0">Todavía no hay fotos. Subí la primera 📷</p>';
+  return `<div class="thumbs">${list.map((a) => `
+    <figure class="thumb">
+      <img class="thumb-img" src="${bassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
+      <div class="thumb-actions"><button class="thumb-btn" data-bphoto-del="${esc(a.id)}" title="Eliminar foto" aria-label="Eliminar foto">🗑</button></div>
+    </figure>`).join('')}</div>`;
+}
+async function renderBlogPhotos(postId) {
+  if (!blogPhotosGrid) return;
+  blogPhotosGrid.innerHTML = '<p class="hint" style="margin:.3rem 0 0">Cargando fotos…</p>';
+  const list = await bassetReload(postId);
+  blogPhotosGrid.innerHTML = bassetGridHtml(list);
+  if (blogPhotosCount) blogPhotosCount.textContent = list.length ? `${list.length} foto${list.length === 1 ? '' : 's'}` : '';
+}
+function updateBlogPhotosControls() {
+  if (blogPhotoUploadBtn) blogPhotoUploadBtn.disabled = !blogPhotosFor || blogAssetsAvailable === false;
+  if (blogPhotosHint) {
+    blogPhotosHint.textContent = !blogPhotosFor
+      ? 'Guardá el artículo primero y después subí las fotos.'
+      : (blogAssetsAvailable === false ? 'Falta el paso único de la tabla de fotos (ver aviso amarillo).' : 'Se muestran al final del artículo.');
+  }
+}
+
+function renderBlog() {
+  if (!store) return;
+  const notice = $('#blogSetupNotice');
+  if (notice) notice.hidden = blogPostsAvailable !== false;
+  const pre = $('#blogSqlPre');
+  if (pre && !pre.textContent) pre.textContent = BLOG_SQL;
+  const items = (store.blogPosts || []).slice().sort(byBlogSort);
+  const visible = items.filter((p) => p.published).length;
+  if (blogCountEl) blogCountEl.textContent = items.length ? `${visible} publicados · ${items.length} en total` : '';
+  if (!blogListEl) return;
+  blogListEl.innerHTML = items.length ? items.map((p) => `
+    <div class="tarj-row ${p.published ? '' : 'oculta'}" data-id="${esc(p.id)}">
+      ${p.cover ? `<img class="tarj-icon-img" src="${esc(p.cover)}" alt="" loading="lazy">` : `<div class="tarj-icon">${blogIconSvg}</div>`}
+      <div>
+        <div class="tarj-name">${esc(p.title)}</div>
+        <div class="tarj-desc">${esc(p.excerpt || '')}</div>
+        <div class="tarj-meta">${p.published ? '<span class="badge badge-confirmado">Publicado</span>' : '<span class="badge badge-pendiente">Oculto</span>'}<span>${esc(p.tag || 'Blog')}</span><span>${esc(blogDateShort(p.createdAt))}</span><span>${esc(String(p.readMin || 5))} min</span></div>
+      </div>
+      <div class="tarj-actions">
+        <button class="icon-btn" data-bact="up" title="Subir" type="button">↑</button>
+        <button class="icon-btn" data-bact="down" title="Bajar" type="button">↓</button>
+        <button class="icon-btn" data-bact="toggle" title="${p.published ? 'Ocultar del sitio' : 'Publicar en el sitio'}" type="button">${p.published ? '👁' : '🚫'}</button>
+        <button class="icon-btn" data-bact="edit" title="Editar" type="button">✏️</button>
+        <button class="icon-btn danger" data-bact="delete" title="Eliminar para siempre" type="button">🗑</button>
+      </div>
+    </div>`).join('') : '<p class="hint">Todavía no hay artículos. Tocá “+ Nuevo artículo”.</p>';
+}
+
+function openBlogModal(p) {
+  blogEditingId = p ? p.id : null;
+  blogPhotosFor = p ? p.id : null;
+  blogCoverData = undefined;
+  blogModalTitleEl.textContent = p ? 'Editar artículo' : 'Nuevo artículo';
+  blogTitleEl.value = p?.title || '';
+  blogTagEl.value = p?.tag || 'Odontología';
+  blogExcerptEl.value = p?.excerpt || '';
+  blogBodyEl.value = p?.body || '';
+  blogReadMinEl.value = String(p?.readMin ?? 5);
+  blogPublishedEl.checked = p ? p.published !== false : true;
+  if (p?.cover) { blogCoverImg.src = p.cover; blogCoverPreview.hidden = false; } else { blogCoverPreview.hidden = true; blogCoverImg.removeAttribute('src'); }
+  if (blogCoverHint) blogCoverHint.textContent = '';
+  if (p) { renderBlogPhotos(p.id); } else { blogPhotosGrid.innerHTML = ''; if (blogPhotosCount) blogPhotosCount.textContent = ''; }
+  updateBlogPhotosControls();
+  openModal('#blogModal');
+}
+$('#addBlogBtn').addEventListener('click', () => {
+  if (blogPostsAvailable === false) { toast('Primero creá las tablas (ver el aviso amarillo).'); return; }
+  openBlogModal(null);
+});
+$('#copyBlogSqlBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(BLOG_SQL); toast('SQL copiado ✓'); }
+  catch { toast('No pude copiar: seleccionalo del recuadro y Ctrl+C.'); }
+});
+blogCoverUploadBtn.addEventListener('click', () => blogCoverInput.click());
+blogCoverInput.addEventListener('change', async (e) => {
+  const file = (e.target.files || [])[0]; e.target.value = '';
+  if (!file) return;
+  if (!/^image\//i.test(file.type)) { toast('Eso no es una imagen.'); return; }
+  try {
+    blogCoverData = await blogImageToDataUrl(file, 1280, 0.8);
+    blogCoverImg.src = blogCoverData;
+    blogCoverPreview.hidden = false;
+    blogCoverHint.textContent = 'Se guarda al tocar “Guardar artículo”.';
+  } catch (err) { console.error(err); toast('No pude procesar la imagen.'); }
+});
+blogCoverRemoveBtn.addEventListener('click', () => {
+  blogCoverData = null;
+  blogCoverPreview.hidden = true;
+  blogCoverImg.removeAttribute('src');
+  blogCoverHint.textContent = 'Se quita al tocar “Guardar artículo”.';
+});
+blogPhotoUploadBtn.addEventListener('click', () => blogPhotoInput.click());
+blogPhotoInput.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if (!files.length) return;
+  if (!blogPhotosFor) { toast('Guardá el artículo primero y después subí las fotos.'); return; }
+  if (blogAssetsAvailable === false) { toast('Falta el paso único de la tabla de fotos (ver aviso amarillo).'); return; }
+  let uploaded = 0;
+  for (const file of files) {
+    if (!/^image\//i.test(file.type)) { toast(`“${file.name}” no es una imagen; la salteo.`); continue; }
+    try {
+      const dataUrl = await blogImageToDataUrl(file, 1600, 0.82);
+      const res = await sbFetch('/rest/v1/blog_assets', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: { post_id: blogPhotosFor, name: file.name, mime: tassetMimeOf(dataUrl), size_bytes: pacDataUrlBytes(dataUrl), data: dataUrl },
+      });
+      if (res.status === 404 || res.status === 400) { blogAssetsAvailable = false; updateBlogPhotosControls(); toast('Falta el paso único de la tabla de fotos (ver aviso amarillo).'); return; }
+      if (!res.ok) throw new Error('insert blog_assets ' + res.status);
+      uploaded += 1;
+    } catch (err) { console.error(err); toast(`No pude subir “${file.name}”.`); }
+  }
+  if (uploaded) toast(uploaded === 1 ? 'Foto subida ✓' : `${uploaded} fotos subidas ✓`);
+  renderBlogPhotos(blogPhotosFor);
+});
+blogPhotosGrid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-bphoto-del]'); if (!btn) return;
+  const id = btn.dataset.bphotoDel;
+  const okDel = await showConfirm('Eliminar foto', '¿Eliminar esta foto del artículo? No se puede deshacer.');
+  if (!okDel) return;
+  try {
+    const res = await sbFetch(`/rest/v1/blog_assets?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok && res.status !== 204) throw new Error('delete blog_assets ' + res.status);
+    toast('Foto eliminada');
+  } catch (err) { console.error(err); toast('No se pudo eliminar la foto.'); return; }
+  renderBlogPhotos(blogPhotosFor);
+});
+
+$('#blogForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = blogTitleEl.value.trim();
+  if (title.length < 3) { toast('El título necesita al menos 3 caracteres.'); return; }
+  const body = blogBodyEl.value.trim();
+  if (body.length < 10) { toast('Escribí al menos unas líneas del artículo.'); return; }
+  const editing = blogEditingId ? (store.blogPosts || []).find((x) => x.id === blogEditingId) : null;
+  const cover = blogCoverData === undefined ? (editing?.cover || '') : (blogCoverData || '');
+  const published = blogPublishedEl.checked;
+  const readMin = Math.max(1, Math.min(45, Number(blogReadMinEl.value) || 5));
+  const done = await persist(async () => {
+    if (editing) {
+      const updated = await cloudUpdate('blogPosts', editing.id, { ...editing, title, tag: blogTagEl.value.trim() || 'Blog', excerpt: blogExcerptEl.value.trim(), body, cover, readMin, published });
+      store.blogPosts = store.blogPosts.map((x) => (x.id === editing.id ? updated : x));
+    } else {
+      const maxSort = (store.blogPosts || []).reduce((m, x) => Math.max(m, Number(x.sort) || 0), -1);
+      const created = await cloudInsert('blogPosts', { id: uid(), title, tag: blogTagEl.value.trim() || 'Blog', excerpt: blogExcerptEl.value.trim(), body, cover, readMin, published, sort: maxSort + 1, createdAt: new Date().toISOString() });
+      store.blogPosts.push(created);
+      blogEditingId = created.id;
+      blogPhotosFor = created.id;
+    }
+  }, 'No se pudo guardar el artículo.');
+  if (!done) return;
+  if (editing) {
+    closeModals();
+    renderBlog();
+    toast('Artículo actualizado ✓');
+  } else {
+    /* quedo modo edicion: se pueden subir fotos sin volver a abrir */
+    blogModalTitleEl.textContent = 'Editar artículo';
+    renderBlog();
+    updateBlogPhotosControls();
+    renderBlogPhotos(blogPhotosFor);
+    toast('Artículo creado ✓ — ya podés subir fotos');
+  }
+});
+
+$('#page-blog').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-bact]'); if (!btn) return;
+  const row = btn.closest('.tarj-row'); const id = row?.dataset.id;
+  const p = (store.blogPosts || []).find((x) => x.id === id); if (!p) return;
+  const act = btn.dataset.bact;
+  if (act === 'edit') { openBlogModal(p); return; }
+  if (act === 'toggle') {
+    const ok = await persist(() => cloudUpdateFields('blogPosts', p.id, { published: !p.published }), 'No se pudo cambiar la visibilidad.');
+    if (!ok) return;
+    p.published = !p.published;
+    renderBlog();
+    toast(p.published ? 'Artículo publicado ✓' : 'Artículo oculto del sitio ✓');
+    return;
+  }
+  if (act === 'delete') {
+    const ok = await showConfirm('Eliminar artículo', `¿Eliminar “${p.title}” del sitio? Se borra para siempre junto con sus fotos.`);
+    if (!ok) return;
+    const done = await persist(() => cloudDelete('blogPosts', p.id), 'No se pudo eliminar el artículo.');
+    if (!done) return;
+    store.blogPosts = store.blogPosts.filter((x) => x.id !== p.id);
+    renderBlog();
+    toast('Artículo eliminado');
+    return;
+  }
+  if (act === 'up' || act === 'down') {
+    const dir = act === 'up' ? -1 : 1;
+    const arr = (store.blogPosts || []).slice().sort(byBlogSort);
+    const idx = arr.findIndex((x) => x.id === p.id);
+    const j = idx + dir;
+    if (j < 0 || j >= arr.length) return;
+    const moved = arr.splice(idx, 1)[0];
+    arr.splice(j, 0, moved);
+    const changed = [];
+    arr.forEach((x, i) => { if (x.sort !== i) { x.sort = i; changed.push(x); } });
+    const ok = await persist(async () => { for (const x of changed) await cloudUpdateFields('blogPosts', x.id, { sort: x.sort }); }, 'No se pudo cambiar el orden.');
+    if (!ok) return;
+    renderBlog();
+  }
+});
+
+/* ============================================================
    Render general y arranque
    ============================================================ */
 async function boot() {
@@ -5344,6 +5904,7 @@ function renderAll() {
   renderHistoria();
   renderArmon();
   renderTarjetas();
+  renderBlog();
   loadContactoSite();
   renderGastos();
   renderIngresos();

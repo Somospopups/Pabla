@@ -46,7 +46,7 @@
 
 <section class="blog-grid">
   <div class="container">
-    <div class="blog-cards">
+    <div class="blog-cards" id="blogCards">
       <a class="blog-card" href="blog-limpieza-dental.html">
         <div class="blog-card-body">
           <span class="blog-tag">Odontología</span>
@@ -82,5 +82,57 @@
   </div>
 </footer>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="supabase-config.js"></script>
+<script>
+'use strict';
+/* Artículos dinámicos publicados desde el panel profesional (blog_posts).
+   Si no hay conexión o la tabla todavía no existe, quedan los estáticos. */
+(function () {
+  var CFG = window.PABLA_SUPABASE || {};
+  var wrap = document.getElementById('blogCards');
+  if (!CFG.url || !CFG.anonKey || !wrap) return;
+  var headers = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
+  var dateShort = function (iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+  fetch(CFG.url + '/rest/v1/blog_posts?select=id,title,tag,excerpt,read_min,created_at,cover&published=eq.true&order=sort.asc,created_at.desc', { headers: headers })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      var frag = document.createDocumentFragment();
+      rows.forEach(function (p) {
+        var a = document.createElement('a');
+        a.className = 'blog-card blog-card-dynamic';
+        a.href = 'blog-post.html?id=' + encodeURIComponent(p.id);
+        if (p.cover) {
+          var img = document.createElement('img');
+          img.className = 'blog-card-cover';
+          img.src = p.cover;
+          img.alt = '';
+          img.loading = 'lazy';
+          a.appendChild(img);
+        }
+        var body = document.createElement('div');
+        body.className = 'blog-card-body';
+        var tag = document.createElement('span');
+        tag.className = 'blog-tag';
+        tag.textContent = p.tag || 'Blog';
+        var h2 = document.createElement('h2');
+        h2.textContent = p.title || '';
+        body.appendChild(tag); body.appendChild(h2);
+        if (p.excerpt) { var pEl = document.createElement('p'); pEl.textContent = p.excerpt; body.appendChild(pEl); }
+        var meta = document.createElement('div');
+        meta.className = 'blog-meta';
+        meta.textContent = ['Od. Pabla Bonaudi', dateShort(p.created_at), (p.read_min || 5) + ' min de lectura'].filter(Boolean).join(' · ');
+        body.appendChild(meta);
+        a.appendChild(body);
+        frag.appendChild(a);
+      });
+      wrap.prepend(frag);
+    })
+    .catch(function () { /* sin conexión: quedan los estáticos */ });
+})();
+</script>
 </body>
 </html>

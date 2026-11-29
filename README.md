@@ -63,7 +63,7 @@ Los turnos se guardan en `data/appointments.json`.
 
 ## Agregados tipo "centro médico premium" (inspirados en anandacentromedico.es)
 
-- **Blog** (`blog.html` + `blog-*.html`): 3 artículos SEO en español rioplatense con schema Article. Agregar más artículos siguiendo el mismo formato y subirlos al `sitemap.xml`.
+- **Blog** (`blog.html` + `blog-post.html`): el listado muestra los artículos publicados desde el panel profesional (tabla `blog_posts`, lectura anónima solo de publicados) y conserva los 3 artículos estáticos (`blog-*.html`) como respaldo si no hay conexión o la tabla todavía no existe. Los artículos se crean en el panel → pestaña **Blog**, y se leen públicos en `blog-post.html?id=<id>`. Migración: `supabase/migracion_tarjetas_blog.sql`.
 - **SEO técnico completo**: JSON-LD `Dentist` + `FAQPage` en `index.html`, Open Graph, Twitter Card, canonical, `robots.txt`, `sitemap.xml`. Si cambiás de dominio, actualizá URLs en `sitemap.xml`, `robots.txt`, canonical y JSON-LD.
 - **Sección "Lo más buscado en Córdoba"**: chips con links internos (SEO).
 - **Tarjeta regalo**: CTA a WhatsApp con mensaje precargado. No requiere backend.

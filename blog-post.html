@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blog | Od. Pabla Bonaudi</title>
+<meta name="description" content="Artículos sobre salud bucal y armonización orofacial por Od. Pabla María Bonaudi, Córdoba." />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Blog | Od. Pabla María Bonaudi" />
+<meta property="og:locale" content="es_AR" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%235e1224' stroke='%23c9a24b' stroke-width='5'/><g transform='translate(24.5,27) scale(2.12)' fill='none' stroke='%23e9d9cf' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5.5c-2.5-2-6-1.6-7.5.8-1.3 2-.7 5 .8 8 1.2 2.4 1.9 4.7 3.7 4.7 1.6 0 1.6-1.6 3-1.6s1.4 1.6 3 1.6c1.8 0 2.5-2.3 3.7-4.7 1.5-3 2.1-6 .8-8-1.5-2.4-5-2.8-7.5-.8z'/></g></svg>" />
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand" aria-label="Inicio"><img src="img/logo-horizontal.svg" alt="Od. Pabla María Bonaudi — Odontología y Armonización Orofacial" class="brand-logo" /></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#odontologia">Odontología</a>
+      <a href="index.html#armonizacion">Armonización</a>
+      <a href="index.html#turnos">Turnos</a>
+      <a href="blog.html" aria-current="page">Blog</a>
+    </nav>
+    <a href="index.html#turnos" class="btn btn-primary btn-sm nav-cta">Reservar turno</a>
+  </div>
+</header>
+
+<article class="article">
+  <div class="article-inner">
+    <div class="breadcrumb"><a href="blog.html">Blog</a> › <span id="bpCrumb">Artículo</span></div>
+
+    <div id="bpLoading" class="bp-loading">Cargando el artículo…</div>
+
+    <div id="bpError" class="bp-error" hidden>
+      <h1>No encontramos este artículo</h1>
+      <p>Puede que se haya movido o retirado. Volvé al blog para ver todo lo publicado.</p>
+      <p style="margin-top:1rem"><a class="btn btn-primary" href="blog.html">← Volver al blog</a></p>
+    </div>
+
+    <div id="bpContent" hidden>
+      <span class="eyebrow" id="bpTag">Blog</span>
+      <h1 id="bpTitle"></h1>
+      <div class="article-meta" id="bpMeta">Od. Pabla Bonaudi</div>
+      <img class="article-cover" id="bpCover" alt="Portada del artículo" hidden />
+      <div id="bpBody"></div>
+      <div class="treat-gallery article-gallery" id="bpGallery" aria-label="Fotos del artículo" hidden></div>
+
+      <div class="article-cta">
+        <h3>¿Te quedó alguna duda?</h3>
+        <p>En el consultorio empezamos siempre por una valoración honesta.</p>
+        <div class="hero-ctas hero-ctas-center" style="margin-top:1rem">
+          <a href="index.html#turnos" class="btn btn-gold btn-lg">Reservar valoración</a>
+          <a class="btn btn-whatsapp btn-lg wa-link" data-wa-text="Hola Pabla! Leí tu artículo y quiero hacerte una consulta." href="https://wa.me/5493512166540" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<div class="treat-lightbox" id="bpLightbox" aria-hidden="true" hidden>
+  <img id="bpLightboxImg" alt="Foto del artículo ampliada" />
+</div>
+
+<footer class="footer"><div class="container footer-bottom-inner" style="padding:1.3rem 0"><p>© <span id="year"></span> Od. Pabla María Bonaudi · MP 12469 · Córdoba</p><div class="footer-legal"><a href="blog.html">← Volver al blog</a></div></div></footer>
+
+<script src="supabase-config.js"></script>
+<script>
+'use strict';
+document.getElementById('year').textContent = new Date().getFullYear();
+document.querySelectorAll('.wa-link[data-wa-text]').forEach((a) => { a.href = 'https://wa.me/5493512166540?text=' + encodeURIComponent(a.dataset.waText); });
+
+const CFG = window.PABLA_SUPABASE || {};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(window.location.search);
+const postId = params.get('id');
+const dateLong = (iso) => {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const bpLoading = $('#bpLoading'), bpError = $('#bpError'), bpContent = $('#bpContent');
+function fail() {
+  bpLoading.hidden = true;
+  bpContent.hidden = true;
+  bpError.hidden = false;
+}
+function paraHtml(text) {
+  return String(text || '').split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => `<p>${esc(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
+}
+
+async function load() {
+  if (!postId || !CFG.url || !CFG.anonKey) { fail(); return; }
+  const headers = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
+  let post = null;
+  try {
+    const res = await fetch(`${CFG.url}/rest/v1/blog_posts?id=eq.${encodeURIComponent(postId)}&select=id,title,tag,excerpt,body,read_min,created_at,cover&limit=1`, { headers });
+    const rows = res.ok ? await res.json() : [];
+    post = Array.isArray(rows) ? rows[0] : null;
+  } catch (e) { console.error('blog_post', e); }
+  if (!post) { fail(); return; }
+
+  document.title = `${post.title} | Od. Pabla Bonaudi`;
+  const tagText = post.tag || 'Blog';
+  $('#bpTag').textContent = tagText;
+  $('#bpCrumb').textContent = tagText;
+  $('#bpTitle').textContent = post.title;
+  const meta = ['Od. Pabla Bonaudi', dateLong(post.created_at), `${post.read_min || 5} min de lectura`].filter(Boolean).join(' · ');
+  $('#bpMeta').textContent = meta;
+  if (post.cover) { const img = $('#bpCover'); img.src = post.cover; img.alt = `Portada de “${post.title}”`; img.hidden = false; }
+  $('#bpBody').innerHTML = paraHtml(post.body);
+
+  bpLoading.hidden = true;
+  bpError.hidden = true;
+  bpContent.hidden = false;
+
+  /* fotos del artículo (si hay) */
+  try {
+    const res2 = await fetch(`${CFG.url}/rest/v1/blog_assets?post_id=eq.${encodeURIComponent(postId)}&select=id,name,mime,data&order=created_at.asc`, { headers });
+    const rows = res2.ok ? await res2.json() : [];
+    const list = Array.isArray(rows) ? rows : [];
+    const gal = $('#bpGallery');
+    if (list.length) {
+      gal.innerHTML = list.map((a) => {
+        const src = (a.data && String(a.data).startsWith('data:')) ? a.data : `data:${a.mime || 'image/jpeg'};base64,${a.data}`;
+        return `<button type="button" class="treat-thumb" aria-label="Ampliar foto"><img src="${esc(src)}" alt="${esc(a.name || 'Foto del artículo')}" loading="lazy"></button>`;
+      }).join('');
+      gal.hidden = false;
+    }
+  } catch (e) { /* sin fotos: no pasa nada */ }
+}
+load();
+
+/* lightbox del artículo */
+const bpLightbox = document.getElementById('bpLightbox');
+const bpLightboxImg = document.getElementById('bpLightboxImg');
+bpLightbox.addEventListener('click', () => { bpLightbox.hidden = true; bpLightbox.setAttribute('aria-hidden', 'true'); bpLightboxImg.removeAttribute('src'); });
+document.addEventListener('click', (e) => {
+  const thumb = e.target.closest('#bpGallery .treat-thumb');
+  if (!thumb) return;
+  const img = thumb.querySelector('img');
+  if (!img) return;
+  bpLightboxImg.src = img.getAttribute('src');
+  bpLightboxImg.alt = img.getAttribute('alt') || '';
+  bpLightbox.hidden = false;
+  bpLightbox.setAttribute('aria-hidden', 'false');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bpLightbox.hidden) { bpLightbox.hidden = true; bpLightbox.setAttribute('aria-hidden', 'true'); } });
+</script>
+</body>
+</html>

@@ -930,6 +930,7 @@ body.splash-on { overflow: hidden; }
   .area-flip {
     display: block; position: relative; height: min(56vh, 460px); min-height: 372px;
     perspective: 1300px; -webkit-perspective: 1300px;
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
   }
   .area-card {
     position: absolute; inset: 0; min-height: 0; height: 100%;
@@ -1075,3 +1076,98 @@ body.splash-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .area-card, .area-back, .booking, .turnero-backdrop, .mini-card, .mini-card-book { transition: none !important; }
 }
+
+/* ============================================================
+   TRATAMIENTO · "Más detalle" (texto detallado + fotos)
+   ============================================================ */
+body.modal-open { overflow: hidden; }
+
+/* botón "más detalle" en tarjetas desktop */
+.tcard-btn-more {
+  flex: 0 0 auto; background: transparent; color: var(--bordo);
+  border: 1.5px solid rgba(94,18,36,.35); gap: .2rem; padding: .5rem .6rem; font-size: .72rem;
+}
+.tcard-btn-more:hover { border-color: var(--bordo); }
+.treatments-alt .tcard-btn-more { color: var(--dorado-suave); border-color: rgba(228,200,122,.45); }
+.treatments-alt .tcard-btn-more:hover { border-color: var(--dorado-suave); filter: none; }
+
+/* botón en mini tarjetas (celular, volteadas) */
+.mini-card-more {
+  display: inline-flex; align-items: center; justify-content: center; gap: .15rem;
+  background: transparent; border: none; cursor: pointer; align-self: flex-start;
+  font-family: var(--font-body); font-size: .68rem; font-weight: 600; letter-spacing: .05em;
+  padding: .2rem .1rem .55rem; text-transform: uppercase; border-radius: 6px;
+}
+.area-back-odontologia .mini-card-more { color: var(--bordo-2); }
+.area-back-armonizacion .mini-card-more { color: var(--dorado-suave); }
+.mini-card-more:hover { text-decoration: underline; }
+
+/* modal de detalle */
+.treat-modal { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.treat-modal[hidden] { display: none; }
+.treat-backdrop {
+  position: absolute; inset: 0; background: rgba(26, 6, 13, .64);
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.treat-modal.open .treat-backdrop { opacity: 1; }
+.treat-card {
+  position: relative; width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
+  background: var(--blanco); border-radius: 22px; padding: 1.5rem 1.5rem 1.25rem;
+  box-shadow: 0 34px 80px rgba(26, 6, 13, .5); border: 1px solid rgba(201,162,75,.35);
+  opacity: 0; transform: translateY(26px) scale(.94);
+}
+.treat-modal.open .treat-card { animation: treatIn .34s cubic-bezier(.2,.9,.3,1.05) forwards; }
+@keyframes treatIn { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+.treat-close { color: var(--bordo); background: rgba(94,18,36,.07); border-color: rgba(94,18,36,.18); }
+.treat-close:hover { background: rgba(94,18,36,.15); }
+.treat-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .55rem; }
+.treat-icon { flex: 0 0 auto; }
+.treat-icon-sparkle { border-color: var(--dorado); color: #b98a34; background: rgba(201,162,75,.14); }
+.treat-title { font-family: var(--font-display); font-size: 1.42rem; line-height: 1.15; color: var(--vino); margin: .1rem 0 0; font-weight: 600; }
+.treat-desc { color: var(--texto-suave); font-size: .9rem; margin: 0 0 .7rem; }
+.treat-details { font-size: .92rem; color: var(--texto); line-height: 1.62; }
+.treat-details:empty { display: none; }
+.treat-details p { margin: 0 0 .65em; }
+.treat-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .55rem; margin-top: .7rem; }
+.treat-gallery:empty { display: none; }
+.treat-gallery-loading { font-size: .8rem; color: var(--texto-suave); margin: .4rem 0 0; }
+.treat-thumb {
+  border: none; padding: 0; border-radius: 14px; overflow: hidden; cursor: zoom-in;
+  background: #ece4dc; aspect-ratio: 4 / 3; transition: transform .2s ease; box-shadow: 0 6px 14px -8px rgba(42,6,17,.5);
+}
+.treat-thumb:hover { transform: scale(1.03); }
+.treat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.treat-foot { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
+.treat-foot .btn-primary { display: inline-flex; align-items: center; gap: .45rem; }
+
+/* lightbox */
+.treat-lightbox { position: fixed; inset: 0; z-index: 10070; background: rgba(13, 3, 7, .9); display: flex; align-items: center; justify-content: center; padding: 1rem; cursor: zoom-out; }
+.treat-lightbox[hidden] { display: none; }
+.treat-lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 20px 70px rgba(0,0,0,.6); }
+
+@media (max-width: 560px) {
+  .treat-card { padding: 1.25rem 1.1rem 1.1rem; }
+  .treat-foot { flex-direction: column-reverse; }
+  .treat-foot .btn { width: 100%; justify-content: center; }
+  .treat-title { font-size: 1.24rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .treat-modal.open .treat-card { animation: none; opacity: 1; transform: none; }
+  .treat-thumb:hover { transform: none; }
+}
+
+/* ============================================================
+   BLOG dinámico (artículos publicados desde el panel)
+   ============================================================ */
+.blog-card-cover { width: 100%; height: 170px; object-fit: cover; display: block; }
+.article-meta { font-size: .82rem; color: var(--texto-suave); border-bottom: 1px solid var(--nude); padding-bottom: .9rem; margin-bottom: 1.2rem; }
+.article-cover { width: 100%; max-height: 380px; object-fit: cover; border-radius: var(--radius); margin: .2rem 0 1.4rem; box-shadow: var(--shadow-md); }
+.article-gallery { margin-top: 1.4rem; }
+.bp-loading { color: var(--texto-suave); padding: 2rem 0; font-size: .95rem; }
+.bp-error h1 { font-family: var(--font-display); color: var(--vino); font-size: 1.6rem; margin-bottom: .5rem; }
+.bp-error p { color: var(--texto-suave); }
+
+/* blog dinámico: párrafos y CTA legibles */
+.article-inner p { margin: 0 0 1.05em; }
+.article-cta p { color: rgba(253, 243, 236, .88) !important; margin-bottom: 0; }

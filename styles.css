@@ -985,6 +985,17 @@ body.splash-on { overflow: hidden; }
     padding: .3rem .15rem .55rem; margin: .1rem -.15rem 0; scrollbar-width: none;
   }
   .mini-scroll::-webkit-scrollbar { display: none; }
+  /* pista de que el carrusel se desliza: pequeño vaivén al abrir el reverso */
+  @keyframes miniNudge {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-22px); }
+    44%  { transform: translateX(13px); }
+    64%  { transform: translateX(-7px); }
+    82%  { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
+  .mini-scroll.mini-nudge { animation: miniNudge 1.05s .62s cubic-bezier(.36,.07,.19,.97) both; }
+  @media (prefers-reduced-motion: reduce) { .mini-scroll.mini-nudge { animation: none; } }
   .mini-card {
     scroll-snap-align: center; flex: 0 0 min(73vw, 252px); display: flex; flex-direction: column;
     border-radius: 15px; padding: .75rem .75rem .65rem; transition: transform .25s ease, box-shadow .25s ease;

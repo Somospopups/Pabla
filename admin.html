@@ -3938,7 +3938,7 @@ $('#hcGuardarBtn').addEventListener('click', async () => {
     const res = await sbFetch('/rest/v1/clinical_records?on_conflict=patient_id,area', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ patient_id: hcCurrentPatientId, area: HC_AREA, data, odontogram: hcOdonto, updated_at: new Date().toISOString() }),
+      body: { patient_id: hcCurrentPatientId, area: HC_AREA, data, odontogram: hcOdonto, updated_at: new Date().toISOString() },
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
@@ -4722,7 +4722,7 @@ async function arSaveToPatient(pid) {
     const res = await sbFetch('/rest/v1/clinical_records?on_conflict=patient_id,area', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ patient_id: pid, area: AR_AREA, data, odontogram: {}, updated_at: new Date().toISOString() }),
+      body: { patient_id: pid, area: AR_AREA, data, odontogram: {}, updated_at: new Date().toISOString() },
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');

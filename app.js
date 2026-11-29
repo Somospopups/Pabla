@@ -603,6 +603,17 @@ function setFlipped(wrap, flipped) {
   const back = wrap.querySelector('.area-back');
   if (front) front.setAttribute('aria-expanded', String(flipped));
   if (back) back.setAttribute('aria-hidden', String(!flipped));
+  /* Pista visual: al darse vuelta, los tratamientos se deslizan un poquito
+     hacia los costados para que se note que hay que deslizar con el dedo */
+  const strip = wrap.querySelector('.mini-scroll');
+  if (strip) {
+    strip.classList.remove('mini-nudge');
+    if (flipped) {
+      void strip.offsetWidth; /* fuerza reflow: repite la animación en cada vuelta */
+      strip.classList.add('mini-nudge');
+      strip.addEventListener('animationend', () => strip.classList.remove('mini-nudge'), { once: true });
+    }
+  }
 }
 function toggleFlip(card) {
   const wrap = card.closest('.area-flip');

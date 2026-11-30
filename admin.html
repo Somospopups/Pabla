@@ -565,6 +565,19 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 @keyframes pacPanelIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes pacPulse{0%,100%{box-shadow:0 0 0 0 rgba(18,140,74,.35)}50%{box-shadow:0 0 0 5px rgba(18,140,74,0)}}
 .pac-detail{animation:pacDetailIn .32s ease both}
+/* odontograma inline en la ficha del paciente */
+.pac-odonto-scroller{overflow-x:auto;padding-bottom:.25rem;-webkit-overflow-scrolling:touch}
+.pac-odonto-estado{font-size:.78rem;color:var(--texto-suave);margin:.05rem 0 .45rem}
+.pac-odonto-foot{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+.pac-odonto-tools{display:flex;gap:.3rem;flex-wrap:wrap;margin:.1rem 0 .35rem;align-items:center}
+.pac-arch-label-row{display:flex;align-items:center;justify-content:space-between;gap:.3rem}
+.pac-tooth-num{font:700 10.5px Georgia,serif;fill:#241c1a}
+.pac-face{fill:#fffdf9;stroke:#2b211f;stroke-width:1.35;cursor:pointer;transition:fill .12s}
+.pac-face:hover{fill:#f5e9dc}
+.pac-face.red{fill:#d94f3d;stroke:#8c241a}
+.pac-face.blue{fill:#2f66c4;stroke:#173a6b}
+@media screen and (max-width:1400px){.pac-tooth{width:41px;height:54px}.pac-tooth-num{font-size:9.5px}}
+@media screen and (max-width:1150px){.pac-odonto-scroller .hc-odonto-wrap{flex-wrap:wrap}}
 .pac-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--nude);border:1px solid var(--line);color:var(--texto-suave);border-radius:999px;padding:.15rem .5rem;font-size:.68rem;font-weight:600;white-space:nowrap}
 .pac-chip.ok{background:var(--bordo-soft);border-color:transparent;color:var(--bordo)}
 .pac-sec-action{flex:0 0 auto}
@@ -2750,6 +2763,111 @@ function pacContactLinks(raw) {
   return { wa, tel, shown: original };
 }
 const pacActiveTabs = {}; /* recordá la pestaña elegida por paciente durante la sesión */
+let pacTool = 'red';        /* herramienta activa del odontograma inline */
+let pacColor = 'red';       /* rojo o azul para marcar */
+let pacOdonto = {};         /* marcas del odontograma inline */
+let pacOdontoPatient = '';  /* paciente cuyas marcas están cargadas */
+let pacOdontoDirty = false; /* hay cambios sin guardar */
+const pacToothHTML = (n) => hcToothSVG(n)
+  .replaceAll('hc-tooth-face', 'pac-face')
+  .replaceAll('hc-tooth-num', 'pac-tooth-num')
+  .replaceAll('class="hc-tooth"', 'class="pac-tooth"')
+  .replaceAll('class="hc-marks"', 'class="pac-marks"')
+  .replaceAll('data-marks=', 'data-pac-marks=');
+const pacArchHTML = (teeth) => {
+  const mid = Math.ceil(teeth.length / 2);
+  const half = (arr) => arr.map(pacToothHTML).join('');
+  return `<div class="hc-arch" style="display:flex;align-items:flex-start;gap:.15rem;justify-content:center">${half(teeth.slice(0, mid))}<div style="width:2.5px;align-self:stretch;background:#2b211f;margin:12px .1rem 0"></div>${half(teeth.slice(mid))}</div>`;
+};
+const pacToolBarHTML = () => `<div class="pac-odonto-tools" role="toolbar" aria-label="Herramientas del odontograma">${HC_TOOLS.map(([k, l, tip]) => `<button class="hc-toolbtn${k === pacTool ? ' active' : ''}" data-pac-tool="${k}" type="button" title="${tip}">${l}</button>`).join('')}<span class="hc-colorlbl" style="margin-left:.15rem">Color:</span><button class="hc-swatch red${pacColor === 'red' ? ' active' : ''}" data-pac-color="red" type="button" title="Marcar en rojo (existente)"></button><button class="hc-swatch blue${pacColor === 'blue' ? ' active' : ''}" data-pac-color="blue" type="button" title="Marcar en azul (requerido)"></button></div>`;
+const PAC_REFS_HTML = `<div class="hc-refs">
+  <h4>REFERENCIAS</h4>
+  <div class="ref-row"><span class="hc-ref-swatch" style="background:#d94f3d;border-color:#8c241a"></span> Color rojo: prestaciones existentes</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="background:#2f66c4;border-color:#173a6b"></span> Color azul: prestaciones requeridas</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="display:grid;place-items:center;font-weight:800;color:#8c241a">X</span> Diente ausente o a extraer</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="border-width:3px"></span> Prótesis fija</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="border-style:dashed"></span> Prótesis removible</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="border-radius:50%"></span> Coronas</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="display:grid;place-items:center;font-weight:700;color:#2b211f">△</span> Selladores</div>
+  <div class="ref-row"><span class="hc-ref-swatch" style="display:grid;place-items:center;font-weight:700;color:#2b211f">=</span> No erupcionados</div>
+</div>`;
+const pacOdontoHTML = () => `<div class="pac-odonto-scroller"><div class="hc-odonto-wrap"><div class="hc-odonto pac-odonto">${pacToolBarHTML()}
+  <div class="pac-arch-label-row"><span class="hc-arch-label">Derecha</span><span class="hc-arch-label" style="font-weight:700;letter-spacing:.05em">ADULTO</span><span class="hc-arch-label">Izquierda</span></div>
+  ${pacArchHTML(HC_ADULT_UPPER)}${pacArchHTML(HC_ADULT_LOWER)}
+  <div class="pac-arch-label-row" style="margin-top:.25rem"><span class="hc-arch-label"></span><span class="hc-arch-label" style="font-weight:700;font-size:.66rem;letter-spacing:.05em">NIÑO · DECIDUOS</span><span class="hc-arch-label"></span></div>
+  ${pacArchHTML(HC_CHILD_UPPER)}${pacArchHTML(HC_CHILD_LOWER)}
+</div>${PAC_REFS_HTML}</div></div>`;
+const pacMC = (v) => (v === 'blue' ? 'blue' : 'red');
+const pacEnsureTooth = (n) => (pacOdonto[n] = pacOdonto[n] || { faces: {}, ausente: false, corona: false, fija: false, removible: false, sellador: null, noerup: null });
+const pacToothEmpty = (t) => !Object.values(t.faces).some(Boolean) && !t.ausente && !t.corona && !t.fija && !t.removible && !t.sellador && !t.noerup;
+function pacRenderMarks(scope, n) {
+  const g = scope.querySelector(`[data-pac-marks="${n}"]`);
+  scope.querySelectorAll(`.pac-tooth[data-tooth="${n}"] .pac-face`).forEach((f) => {
+    f.classList.remove('red', 'blue');
+    const st = pacOdonto[n];
+    const v = st && st.faces ? st.faces[f.dataset.face] : null;
+    if (v) f.classList.add(v);
+  });
+  if (!g) return;
+  const st = pacOdonto[n];
+  let inner = '';
+  if (st && st.ausente) inner += `<line class="hc-tooth-x mark-${pacMC(st.ausente)}" x1="9" y1="19" x2="37" y2="51"/><line class="hc-tooth-x mark-${pacMC(st.ausente)}" x1="37" y1="19" x2="9" y2="51"/>`;
+  if (st && st.corona) inner += `<circle class="hc-tooth-corona mark-${pacMC(st.corona)}" cx="23" cy="35" r="13"/>`;
+  if (st && st.fija) inner += `<rect class="hc-tooth-fixed mark-${pacMC(st.fija)}" x="3" y="13" width="40" height="44" rx="3"/>`;
+  if (st && st.removible) inner += `<rect class="hc-tooth-removable mark-${pacMC(st.removible)}" x="3" y="13" width="40" height="44" rx="3"/>`;
+  if (st && st.sellador) inner += `<path class="hc-tooth-seal mark-${pacMC(st.sellador)}" d="M23 19 L37 51 H9 Z"/>`;
+  if (st && st.noerup) inner += `<line class="hc-tooth-unerupted mark-${pacMC(st.noerup)}" x1="9" y1="30" x2="37" y2="30"/><line class="hc-tooth-unerupted mark-${pacMC(st.noerup)}" x1="9" y1="40" x2="37" y2="40"/>`;
+  g.innerHTML = inner;
+}
+function pacRenderAll(scope) { Object.keys(pacOdonto).forEach((n) => pacRenderMarks(scope, n)); }
+function pacLoadOdonto(row, patientId, rec) {
+  if (pacOdontoPatient !== patientId || !pacOdontoDirty) {
+    pacOdontoPatient = patientId;
+    pacOdonto = {};
+    const src = (rec && rec.data && rec.data.__marcas) || (rec && rec.odontogram) || {};
+    Object.keys(src).forEach((n) => { pacOdonto[n] = JSON.parse(JSON.stringify(src[n])); });
+    pacOdontoDirty = false;
+  }
+  const scope = row.querySelector('.pac-odonto');
+  if (scope) pacRenderAll(scope);
+  const st = row.querySelector('[data-pac-odonto-estado]');
+  if (st) st.innerHTML = rec
+    ? `Historia clínica odontológica · última actualización: <strong>${esc(pacDateShort(rec.updated_at))}</strong>`
+    : 'Sin ficha todavía — marcá las piezas y tocá <strong>Guardar odontograma</strong>.';
+  const chip = row.querySelector('[data-pac-hc-chip]');
+  if (chip) chip.innerHTML = pacStatusChip(true, rec);
+}
+async function pacSaveOdonto(btn) {
+  const holder = btn.closest('[data-detail-for]');
+  const id = holder && holder.dataset.detailFor; if (!id) return;
+  const p = ((store && store.patients) || []).find((x) => x.id === id);
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const cur = pacClinicalCache[id] && pacClinicalCache[id].odontologia;
+    const data = cur && cur.data && typeof cur.data === 'object' ? JSON.parse(JSON.stringify(cur.data)) : {};
+    if (!data.paciente_nombre && p) data.paciente_nombre = p.nombre;
+    data.__marcas = JSON.parse(JSON.stringify(pacOdonto));
+    const res = await sbFetch('/rest/v1/clinical_records?on_conflict=patient_id,area', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: { patient_id: id, area: HC_AREA, data, odontogram: pacOdonto, updated_at: new Date().toISOString() },
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      if (/clinical_records/i.test(txt) || res.status === 404 || res.status === 400) toast('Falta crear la tabla de fichas. Mirá el aviso amarillo en Historia clínica.');
+      else toast('No se pudo guardar el odontograma.');
+      return;
+    }
+    try { const rec = await pacFetchClinical(id, HC_AREA); pacClinicalCache[id] = { odontologia: rec, armonizacion: pacClinicalCache[id] && pacClinicalCache[id].armonizacion }; } catch (_) {}
+    pacOdontoDirty = false;
+    const st = holder.querySelector('[data-pac-odonto-estado]');
+    if (st) st.innerHTML = 'Historia clínica odontológica · <strong>Guardada · justo ahora ✓</strong>';
+    const chip = holder.querySelector('[data-pac-hc-chip]');
+    if (chip) chip.innerHTML = pacStatusChip(true, { updated_at: new Date().toISOString() });
+    toast('Odontograma guardado ✓');
+  } catch (err) { console.error(err); toast('No se pudo guardar. Revisá tu conexión.'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
 function pacDetailHtml(p) {
   const visits = patientVisits(p);
   const last = visits.length ? visits.map((v) => v.date).sort().slice(-1)[0] : null;
@@ -2807,10 +2925,14 @@ function pacDetailHtml(p) {
 
     <div class="pac-cuadro"><div class="pac-panels${showAll}">
       <section class="${panelCls('hc')}" data-panel="hc" role="tabpanel">
-        ${panelHead('🦷', 'Historia clínica odontológica', pacStatusChip(clinicLoaded, clinic.odontologia))}
+        ${panelHead('🦷', 'Historia clínica odontológica', `<span data-pac-hc-chip>${pacStatusChip(clinicLoaded, clinic.odontologia)}</span>`)}
         <div class="pac-sec-body">
-          ${clinicLoaded && clinic.odontologia ? `<p class="pac-note-item">Última actualización: <strong>${esc(pacDateShort(clinic.odontologia.updated_at))}</strong></p>` : '<p class="pac-note-item muted">Este paciente todavía no tiene historia clínica odontológica guardada.</p>'}
-          <div style="margin-top:.45rem"><button class="btn btn-line btn-sm" data-pac-open-hc="${esc(p.id)}" type="button">Abrir en Historia clínica →</button></div>
+          <div class="pac-odonto-estado" data-pac-odonto-estado>Cargando odontograma…</div>
+          ${pacOdontoHTML()}
+          <div class="pac-odonto-foot">
+            <button class="btn btn-bordo btn-sm" data-pac-save-odonto type="button">💾 Guardar odontograma</button>
+            <button class="btn btn-line btn-sm" data-pac-open-hc="${esc(p.id)}" type="button">Abrir la ficha completa →</button>
+          </div>
         </div>
       </section>
 
@@ -2847,6 +2969,7 @@ function pacDetailHtml(p) {
 }
 function pacRenderDetailRow(row, p) {
   row.innerHTML = `<td colspan="7">${pacDetailHtml(p)}</td>`;
+  pacLoadOdonto(row, p.id, pacClinicalCache[p.id] ? pacClinicalCache[p.id].odontologia : undefined);
 }
 function pacRefreshClinical(patientId, row) {
   return Promise.all([
@@ -3025,6 +3148,52 @@ $('#pacientesTable').addEventListener('click', async (e) => {
       panels.classList.remove('pac-show-all');
       panels.querySelectorAll('.pac-panel').forEach((pn) => pn.classList.toggle('active', pn.dataset.panel === target));
     }
+    return;
+  }
+  /* odontograma inline de la ficha */
+  const pacToolBtn = e.target.closest('[data-pac-tool]');
+  if (pacToolBtn) {
+    pacTool = pacToolBtn.dataset.pacTool;
+    const box = pacToolBtn.closest('.pac-odonto');
+    box.querySelectorAll('[data-pac-tool]').forEach((b) => b.classList.toggle('active', b === pacToolBtn));
+    return;
+  }
+  const pacColorBtn = e.target.closest('[data-pac-color]');
+  if (pacColorBtn) {
+    pacColor = pacColorBtn.dataset.pacColor;
+    const box = pacColorBtn.closest('.pac-odonto');
+    box.querySelectorAll('[data-pac-color]').forEach((b) => b.classList.toggle('active', b === pacColorBtn));
+    return;
+  }
+  const pacSaveBtn = e.target.closest('[data-pac-save-odonto]');
+  if (pacSaveBtn) { await pacSaveOdonto(pacSaveBtn); return; }
+  const pacetooth = e.target.closest('.pac-tooth');
+  if (pacetooth) {
+    const box = pacetooth.closest('.pac-odonto'); if (!box) return;
+    const n = pacetooth.dataset.tooth;
+    const face = e.target.closest('.pac-face');
+    const ALL_FACES = ['vestibular', 'lingual', 'distal', 'mesial', 'oclusal'];
+    if (pacTool === 'red' || pacTool === 'blue') {
+      const t = pacEnsureTooth(n);
+      if (!face) {
+        const allOn = ALL_FACES.every((f) => t.faces[f] === pacTool);
+        ALL_FACES.forEach((f) => { t.faces[f] = allOn ? null : pacTool; });
+      } else {
+        const cur = t.faces[face.dataset.face];
+        t.faces[face.dataset.face] = cur === pacTool ? null : pacTool;
+      }
+      if (pacToothEmpty(t)) delete pacOdonto[n]; else pacOdontoDirty = true;
+      pacRenderMarks(box, n); return;
+    }
+    if (pacTool === 'erase') { delete pacOdonto[n]; pacOdontoDirty = true; pacRenderMarks(box, n); return; }
+    const keyMap = { absent: 'ausente', corona: 'corona', fixed: 'fija', removable: 'removible', sellador: 'sellador', noerup: 'noerup' };
+    const k = keyMap[pacTool]; if (!k) return;
+    const t = pacEnsureTooth(n);
+    const had = !!t[k];
+    t[k] = had ? null : pacColor;
+    if (pacToothEmpty(t)) delete pacOdonto[n];
+    pacOdontoDirty = true;
+    pacRenderMarks(box, n);
     return;
   }
   /* botones de la ficha (antes de cualquier otra cosa) */

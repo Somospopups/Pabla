@@ -565,6 +565,12 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 @keyframes pacPanelIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes pacPulse{0%,100%{box-shadow:0 0 0 0 rgba(18,140,74,.35)}50%{box-shadow:0 0 0 5px rgba(18,140,74,0)}}
 .pac-detail{animation:pacDetailIn .32s ease both}
+.ba-pares{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+.ba-par{margin:0;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ba-par-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#2b211f}
+.ba-par-imgs img{width:100%;height:150px;object-fit:cover;display:block;cursor:pointer}
+.ba-par-cap{display:flex;align-items:center;gap:.35rem;padding:.35rem .45rem;font-size:.68rem}
+.ba-par-actions{margin-left:auto;display:flex;gap:.3rem}
 /* ---------- Cámara fantasma antes/después ---------- */
 .modal#ghostCamModal{padding:0;z-index:90}
 .ghostcam-stage{position:absolute;inset:0;background:#0c0a08;overflow:hidden;animation:ghostCamIn .3s ease both}
@@ -2782,6 +2788,36 @@ function pacThumbsHtml(list, isPair) {
       <figcaption class="thumb-cap">${isPair ? `<span class="thumb-side">${a.kind === 'antes' ? 'ANTES' : 'DESPUÉS'}</span>` : ''}<span class="thumb-date">${esc(pacDateShort(a.createdAt))}</span></figcaption>
     </figure>`).join('')}</div>`;
 }
+function pacPairsHtml(assets) {
+  const byTs = {};
+  for (const a of assets) {
+    const m = /^(antes|despues)-(\d{6,})\./i.exec(a.name || '');
+    if (!m) continue;
+    const ts = m[2];
+    const key = m[1].toLowerCase();
+    (byTs[ts] = byTs[ts] || {})[key] = a;
+  }
+  const pares = Object.keys(byTs)
+    .filter((ts) => byTs[ts].antes && byTs[ts].despues)
+    .sort().reverse()
+    .map((ts) => ({ ts, antes: byTs[ts].antes, despues: byTs[ts].despues, comparativa: assets.find((a) => a.kind === 'documento' && (a.name || '').includes(ts)) || null }));
+  if (!pares.length) return '';
+  return `<h4 style="margin:.7rem 0 .3rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Pares antes / después <span style="text-transform:none;font-weight:400">· guardados juntos para siempre</span></h4>
+  <div class="ba-pares">${pares.map((pr) => `
+    <figure class="ba-par">
+      <div class="ba-par-imgs">
+        <img data-pact-view="${esc(pr.antes.id)}" src="${pacDataUrl(pr.antes)}" alt="Foto antes" title="Ver la foto ANTES">
+        <img data-pact-view="${esc(pr.despues.id)}" src="${pacDataUrl(pr.despues)}" alt="Foto después" title="Ver la foto DESPUÉS">
+      </div>
+      <figcaption class="ba-par-cap">
+        <span class="thumb-side">ANTES | DESPUÉS</span><span class="thumb-date">${esc(pacDateShort(pr.antes.createdAt))}</span>
+        <span class="ba-par-actions">
+          ${pr.comparativa ? `<button class="thumb-btn" data-pact-download="${esc(pr.comparativa.id)}" title="Descargar comparativa (lado a lado)">⬇</button>` : ''}
+          <button class="thumb-btn" data-pac-par-del="${esc(pr.ts)}" title="Borrar el par completo (ambas fotos)">🗑</button>
+        </span>
+      </figcaption>
+    </figure>`).join('')}</div>`;
+}
 function pacBeforeAfterHtml(assets) {
   const antes = assets.filter((a) => a.kind === 'antes');
   const despues = assets.filter((a) => a.kind === 'despues');
@@ -2793,7 +2829,7 @@ function pacBeforeAfterHtml(assets) {
       : '<div class="ba-empty">Sin foto</div>'}</div>`;
     pairHtml = `<div class="before-after-box"><div class="before-after-grid">${slot(pair[0], 'Antes')}${slot(pair[1], 'Después')}</div></div>`;
   }
-  const comparativas = assets.filter((a) => a.kind === 'documento' && /^comparativa/i.test(a.name || ''));
+  const paresHtml = pacPairsHtml(assets);
   return `${pairHtml}
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center">
       <button class="btn btn-bordo btn-sm" data-pac-ghostcam type="button">📸 Sacar par antes/después</button>
@@ -2803,7 +2839,7 @@ function pacBeforeAfterHtml(assets) {
     <p class="hint" style="margin:.25rem 0 0">La cámara fantasma congela la foto ANTES como guía semitransparente para sacar la DESPUÉS exactamente en la misma posición.</p>
     <h4 style="margin:.6rem 0 .2rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Todas las fotos</h4>
     ${pacThumbsHtml([...antes, ...despues], true)}
-    ${comparativas.length ? `<h4 style="margin:.6rem 0 .2rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Comparativas</h4>${pacDocsHtml(comparativas)}` : ''}`;
+    ${paresHtml}`;
 }
 function pacDocsHtml(list) {
   if (!list.length) return '<p class="hint" style="margin:.4rem 0 0">Todavía no hay documentos. Subí estudios, análisis, radiografías de otro lado, etc.</p>';
@@ -3256,7 +3292,7 @@ async function ghostCamOpen(patientId) {
     return;
   }
   try {
-    ghostCam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1600 } }, audio: false });
+    ghostCam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     const video = $ghost('ghostCamVideo');
     video.srcObject = ghostCam.stream;
     await video.play().catch(() => {});
@@ -3334,8 +3370,7 @@ async function ghostCamSave() {
     let compOk = true;
     try {
       const compUrl = await ghostCamComparativa(ghostCam.shots[0].dataUrl, ghostCam.shots[1].dataUrl);
-      const fecha = new Date().toLocaleDateString('es-AR');
-      const a3 = await pacInsertAsset(id, 'documento', `Comparativa antes-después ${fecha}.jpg`, 'image/jpeg', compUrl);
+      const a3 = await pacInsertAsset(id, 'documento', `Comparativa antes-despues ${ts}.jpg`, 'image/jpeg', compUrl);
       pacAddAssetToCache(a3);
     } catch (compErr) { compOk = false; console.error('comparativa', compErr); }
     ghostCamClose();
@@ -3403,6 +3438,28 @@ $('#pacientesTable').addEventListener('click', async (e) => {
       panels.classList.remove('pac-show-all');
       panels.querySelectorAll('.pac-panel').forEach((pn) => pn.classList.toggle('active', pn.dataset.panel === target));
     }
+    return;
+  }
+  /* borrar un par antes/después completo */
+  const parDel = e.target.closest('[data-pac-par-del]');
+  if (parDel) {
+    const holder = parDel.closest('[data-detail-for]');
+    const patientId = holder && holder.dataset.detailFor; if (!patientId) return;
+    const ts = parDel.dataset.pacParDel;
+    const assets = pacAssetsOf(patientId);
+    const grupo = assets.filter((a) => {
+      const m = /^(antes|despues)-(\d{6,})\./i.exec(a.name || '');
+      return m ? m[2] === ts : false;
+    }).concat(assets.filter((a) => a.kind === 'documento' && (a.name || '').includes(ts)));
+    const ok = await showConfirm('Borrar par antes/después', `¿Borrar las ANTES y DESPUÉS de este par${grupo.some((a) => a.kind === 'documento') ? ' (y la comparativa)' : ''}? No se puede deshacer.`);
+    if (!ok) return;
+    try {
+      for (const a of grupo) await pacDeleteAsset(patientId, a.id);
+      const row = pacientesTable.querySelector(`tr.pac-detail-row[data-detail-for="${CSS.escape(patientId)}"]`);
+      const p = ((store && store.patients) || []).find((x) => x.id === patientId);
+      if (row && p) pacRenderDetailRow(row, p);
+      toast('Par borrado');
+    } catch (err) { console.error(err); toast('No se pudo borrar el par completo.'); }
     return;
   }
   /* cámara fantasma desde la ficha */

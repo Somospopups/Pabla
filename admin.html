@@ -275,6 +275,7 @@ tbody tr:hover{background:var(--nude)}
 .hc-declaration{font-style:italic;font-size:.74rem;text-align:center;margin:.55rem auto;max-width:60ch;color:#26201d}
 .hc-odonto-wrap{display:flex;gap:.9rem;align-items:flex-start;margin-top:.35rem}
 @media (max-width:860px){.hc-odonto-wrap{flex-direction:column}}
+@media (max-width:860px){.hc-sheet{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 .hc-odonto{border:1.5px solid #2b211f;border-radius:10px;padding:.4rem .5rem .5rem;background:#fff}
 .hc-odonto svg{display:block}
 .hc-arch-label{font-style:italic;font-size:.75rem;display:flex;align-items:center}
@@ -1009,8 +1010,6 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
             <div class="hc-col-block" id="hcColLesRight"></div>
           </div>
 
-          <p class="hc-declaration">Declaro que he contestado todas las preguntas con honestidad y según mi conocimiento. Asimismo, he sido informado que los datos suministrados quedan reservados en la presente Historia Clínica y amparados en secreto profesional.</p>
-
           <div class="hc-odonto-wrap">
             <div class="hc-odonto">
               <div id="hcOdontoAdult"></div>
@@ -1052,7 +1051,7 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
             <div class="hc-sign">aclaración</div>
             <div class="hc-sign">DNI Nº</div>
           </div>
-          <p class="hc-footnote">Datos sensibles protegidos por secreto profesional y Ley 25.326. Documento de uso interno del consultorio.</p>
+          <p class="hc-declaration">Declaro que he contestado todas las preguntas con honestidad y según mi conocimiento. Asimismo, he sido informado que los datos suministrados quedan reservados en la presente Historia Clínica y amparados en secreto profesional.</p>
         </div>
       </div>
     </section>
@@ -3660,7 +3659,7 @@ const HC_LEFT = [
   sinoRow('colageno', 'Tiene problema de colágeno (hiperlaxitud)?'),
   sinoRow('fiebre_reumatica', 'Antecedentes de fiebre reumática?'),
   lineRow('fiebre_proteccion', 'Se protege con alguna medicación?'),
-  sinoTextRow('diabetico', 'Es diabético?', 'diabetico_det', 'Desde cuando? … está controlado? con qué? …'),
+  sinoTextRow('diabetico', 'Es diabético?', 'diabetico_det', 'está controlado? … con qué? …'),
   sinoTextRow('cardiaco', 'Tiene algún problema cardíaco?', 'cardiaco_cual', 'cuál? …'),
   sinoTextRow('aspirina', 'Toma seguido aspirina y/o anticoagulante?', 'aspirina_freq', 'con qué frecuencia? …'),
   sinoRow('presion_alta', 'Tiene presión alta?'),
@@ -3670,7 +3669,6 @@ const HC_LEFT = [
   sinoRow('ulcera', 'Ulcera Gástrica?'),
   sinoRow('hepatitis', 'Tuvo hepatitis?'),
   checksRow('hepatitis_tipo', 'de qué tipo?', [['A', 'A'], ['B', 'B'], ['C', 'C']]),
-  lineRow('hepatitis_cual', 'cuál? recibió algún tratamiento?'),
   sinoTextRow('hepatico', 'Tiene algún problema hepático?', 'hepatico_cual', 'cuál? …'),
   sinoRow('convulsiones', 'Tuvo convulsiones?'),
   sinoTextRow('epileptico', 'Es epiléptico?', 'epilepsia_med', 'medicación que toma…'),
@@ -3695,8 +3693,9 @@ const HC_RIGHT = [
   sinoRow('otro_prof', 'Consultó antes con algún otro profesional?'),
   sinoRow('otro_med', 'Tomó algún medicamento?'),
   textAreaRow('otro_med_nombre', 'Nombre de los medicamentos', 2),
+  lineRow('otro_med_desde', 'Desde cuando?'),
   sinoRow('resultados', 'Obtuvo resultados'),
-  `<div class="hc-item"><span class="qlbl"><strong>Ha tenido dolor?</strong></span><span class="qlbl" style="color:#5a4c45">de qué tipo?</span></div>`,
+  `<div class="hc-item"><span class="sino-opt"><input type="checkbox" data-hc="dolor" value="si" /><strong>Ha tenido dolor?</strong></span><span class="qlbl" style="color:#5a4c45;margin-left:.5rem">de qué tipo?</span></div>`,
   checksRow('dolor_intensidad', '', [['suave', 'Suave'], ['moderado', 'Moderado'], ['intenso', 'Intenso']]),
   checksRow('dolor_tipo', '', [['temporario', 'Temporario'], ['intermitente', 'Intermitente'], ['continuo', 'Continuo'], ['espontaneo', 'Espontáneo'], ['provocado', 'Provocado']]),
   checksRow('dolor_estimulo', '', [['frio', 'Al frío'], ['calor', 'Al calor']]),
@@ -3986,7 +3985,7 @@ function hcBuildShareText() {
   yn('aspirina', 'Aspirina/anticoagulante'); val('aspirina_freq', 'Frecuencia');
   yn('presion_alta', 'Presión alta'); yn('chagas', 'Chagas'); val('chagas_tto', 'Chagas: en tratamiento');
   yn('renal', 'Problema renal'); yn('ulcera', 'Úlcera gástrica');
-  yn('hepatitis', 'Hepatitis'); arr('hepatitis_tipo', 'Hepatitis tipo'); val('hepatitis_cual', 'Cuál/tratamiento'); yn('hepatico', 'Problema hepático'); val('hepatico_cual', 'Cuál');
+  yn('hepatitis', 'Hepatitis'); arr('hepatitis_tipo', 'Hepatitis tipo'); yn('hepatico', 'Problema hepático'); val('hepatico_cual', 'Cuál');
   yn('convulsiones', 'Convulsiones'); yn('epileptico', 'Epiléptico'); val('epilepsia_med', 'Medicación'); yn('sifilis', 'Sífilis o gonorrea');
   yn('infecto', 'Enfermedad infecto-contagiosa'); yn('transfusiones', 'Transfusiones');
   yn('operado', 'Operada/o'); val('operado_que', 'De qué'); val('operado_cuando', 'Cuándo');
@@ -3996,8 +3995,8 @@ function hcBuildShareText() {
   val('medico_clinico', 'Médico clínico'); val('derivacion', 'Derivación');
   L.push('— Odontológico —');
   val('motivo', 'Motivo de consulta');
-  yn('otro_prof', 'Consultó otro profesional'); yn('otro_med', 'Tomó medicamento'); val('otro_med_nombre', 'Medicamentos'); yn('resultados', 'Obtuvo resultados');
-  arr('dolor_intensidad', 'Dolor'); arr('dolor_tipo', 'Tipo de dolor'); arr('dolor_estimulo', 'Estímulo');
+  yn('otro_prof', 'Consultó otro profesional'); yn('otro_med', 'Tomó medicamento'); val('otro_med_nombre', 'Medicamentos'); val('otro_med_desde', 'Desde cuando'); yn('resultados', 'Obtuvo resultados');
+  arr('dolor', 'Ha tenido dolor'); arr('dolor_intensidad', 'Intensidad del dolor'); arr('dolor_tipo', 'Tipo de dolor'); arr('dolor_estimulo', 'Estímulo');
   val('dolor_localizado', 'Localizado'); val('dolor_irradiado', 'Irradiado'); val('dolor_calmar', 'Calma con');
   yn('golpe', 'Golpe en dientes'); val('golpe_det', 'Detalle'); yn('fractura', 'Fractura dental'); val('fractura_det', 'Detalle');
   val('dificultad_hablar', 'Dificultad para hablar'); val('dificultad_masticar', 'Dificultad para masticar'); val('dificultad_abrir', 'Dificultad para abrir la boca'); val('dificultad_tragar', 'Dificultad para tragar');

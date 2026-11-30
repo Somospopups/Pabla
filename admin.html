@@ -109,6 +109,33 @@ label.f{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text
 
 /* ---------- Tablas / filas ---------- */
 .table-wrap{overflow-x:auto}
+/* ===== Versión móvil (celular): SIN scroll horizontal ===== */
+@media (max-width:760px){
+  .table-wrap{overflow-x:visible}
+  .table-wrap table,.table-wrap tbody{display:block}
+  .table-wrap thead{display:none}
+  .table-wrap tr{display:block;background:var(--crema);border:1px solid var(--nude-2);border-radius:14px;padding:.4rem .6rem;margin:.55rem .2rem .6rem;box-shadow:0 2px 8px rgba(63,11,26,.05)}
+  .table-wrap tr:first-child{margin-top:.35rem}
+  .table-wrap td{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border:0;border-bottom:1px dashed var(--nude-2);padding:.38rem .15rem;text-align:right;font-size:.86rem;min-width:0}
+  .table-wrap td:last-child{border-bottom:0}
+  .table-wrap td>*{min-width:0}
+  .table-wrap td::before{content:attr(data-label);flex:0 0 auto;font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--texto-suave);text-align:left}
+  .table-wrap td[data-label=""]::before,.table-wrap td:not([data-label])::before{content:none}
+  .table-wrap td[colspan]{display:block;text-align:center;padding:1.4rem .6rem}
+  .table-wrap td[colspan]::before{content:none}
+  .table-wrap td .row-actions{justify-content:flex-end}
+  .table-wrap td .precio-input{width:8.5rem;max-width:55vw;text-align:right;flex:0 0 auto}
+  .table-wrap td .mono,.table-wrap td strong{word-break:break-word}
+  /* Pacientes: toda la tarjeta abre la ficha (sin la celda del chevron) */
+  #pacientesTable td.pac-td-toggle{display:none}
+  /* La ficha del paciente: pestañas en varias líneas, sin deslizar */
+  .pac-tabs-inner{flex-wrap:wrap;overflow-x:visible;scroll-snap-type:none}
+  #pacientesTable tr.pac-detail-row{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0 .2rem .6rem}
+  #pacientesTable tr.pac-detail-row>td{display:block;border:0;padding:0;text-align:left}
+  #pacientesTable tr.pac-detail-row>td::before{content:none}
+  .balance-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .bar-row{grid-template-columns:64px 1fr auto;font-size:.72rem;gap:.4rem}
+}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);text-align:left;padding:.55rem .6rem;border-bottom:2px solid var(--nude-2)}
 td{padding:.55rem .6rem;border-bottom:1px solid var(--nude);vertical-align:middle}
@@ -275,7 +302,26 @@ tbody tr:hover{background:var(--nude)}
 .hc-declaration{font-style:italic;font-size:.74rem;text-align:center;margin:.55rem auto;max-width:60ch;color:#26201d}
 .hc-odonto-wrap{display:flex;gap:.9rem;align-items:flex-start;margin-top:.35rem}
 @media (max-width:860px){.hc-odonto-wrap{flex-direction:column}}
-@media (max-width:860px){.hc-sheet{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+@media (max-width:860px){
+  .hc-sheet{overflow:visible}
+  .hc-page{padding:12px 10px 12px}
+  .hc-doc-title{font-size:1.02rem;letter-spacing:.02em;padding:0 .4rem .2rem}
+  .hc-meta-row{flex-direction:column;align-items:stretch;gap:.35rem;margin:.4rem .1rem .5rem}
+  .hc-meta-row[style]{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) !important;gap:.35rem .7rem !important}
+  .hc-cols,.hc-cols[style]{grid-template-columns:1fr !important;gap:.7rem !important;margin-top:.3rem !important}
+  .hc-idbar{grid-template-columns:1fr;margin:.35rem 0}
+  .hc-idbar>div.sub{border-left:0;border-top:2px solid #2b211f}
+  .hc-digitbox{flex-wrap:wrap}
+  .hc-odonto-wrap{gap:.5rem;align-items:stretch}
+  .hc-refs{min-width:0;width:100%}
+  /* Odontograma móvil: cada arcada entra en dos filas por la línea media (sin scroll) */
+  .hc-odonto{max-width:100%}
+  .hc-arch{flex-wrap:wrap;gap:3px !important;row-gap:4px !important;justify-content:center}
+  .hc-arch>div{display:none}
+  .hc-tooth,.pac-tooth{width:37px !important;height:48px !important}
+  .pac-odonto-scroller{overflow-x:visible}
+  .hc-sign-row{gap:1.1rem;margin-top:1.6rem}
+}
 @media screen and (max-width:1400px){.hc-tooth{width:41px;height:54px}.hc-tooth-num{font-size:9.5px}}
 @media screen and (max-width:1150px){.hc-odonto-wrap{flex-wrap:wrap}}
 .hc-odonto{border:1.5px solid #2b211f;border-radius:10px;padding:.4rem .5rem .5rem;background:#fff}
@@ -3128,13 +3174,13 @@ function renderPacientes() {
     const last = visits.length ? visits.map((v) => v.date).sort().slice(-1)[0] : null;
     const open = expandedPatientId === p.id;
     return `<tr data-id="${esc(p.id)}" class="${open ? 'pac-expanded' : ''}" aria-expanded="${open ? 'true' : 'false'}">
-      <td><button class="icon-btn pac-toggle" data-pac-toggle="${esc(p.id)}" title="${open ? 'Cerrar ficha' : 'Ver ficha'}" aria-label="${open ? 'Cerrar ficha' : 'Ver ficha'}">${open ? '▾' : '▸'}</button></td>
-      <td><strong>${esc(p.nombre)}</strong>${p.notas ? `<div class="muted" style="font-size:.72rem">“${esc(p.notas)}”</div>` : ''}</td>
-      <td>${esc(p.telefono || '—')}</td>
-      <td>${AREA_LABEL[p.area] || esc(p.area)}</td>
-      <td>${esc(p.tratamiento || '—')}</td>
-      <td>${visits.length}${last ? `<div class="muted" style="font-size:.72rem">último ${esc(prettyDateShort(last))}</div>` : ''}</td>
-      <td><div class="row-actions">
+      <td class="pac-td-toggle" data-label=""><button class="icon-btn pac-toggle" data-pac-toggle="${esc(p.id)}" title="${open ? 'Cerrar ficha' : 'Ver ficha'}" aria-label="${open ? 'Cerrar ficha' : 'Ver ficha'}">${open ? '▾' : '▸'}</button></td>
+      <td data-label="Paciente"><strong>${esc(p.nombre)}</strong>${p.notas ? `<div class="muted" style="font-size:.72rem">“${esc(p.notas)}”</div>` : ''}</td>
+      <td data-label="Teléfono">${esc(p.telefono || '—')}</td>
+      <td data-label="Área">${AREA_LABEL[p.area] || esc(p.area)}</td>
+      <td data-label="Tratamiento">${esc(p.tratamiento || '—')}</td>
+      <td data-label="Turnos">${visits.length}${last ? `<div class="muted" style="font-size:.72rem">último ${esc(prettyDateShort(last))}</div>` : ''}</td>
+      <td data-label=""><div class="row-actions">
         <button class="icon-btn" data-pact="edit" title="Editar">✎</button>
         <button class="icon-btn danger" data-pact="delete" title="Eliminar">🗑</button>
       </div></td>
@@ -3987,9 +4033,9 @@ function renderPrecios() {
     counters[area].textContent = `${items.filter((p) => p.precioCents != null).length} de ${items.length} cargados`;
     groups[area].innerHTML = items.map((p) => `
       <tr data-id="${esc(p.id)}">
-        <td>${esc(p.tratamiento)}</td>
-        <td><input type="number" min="0" step="0.01" class="input precio-input" data-id="${esc(p.id)}" value="${p.precioCents != null ? (p.precioCents / 100).toFixed(2) : ''}" placeholder="0.00" inputmode="decimal" /></td>
-        <td class="precio-estado">${p.precioCents != null ? '<span class="badge badge-confirmado">Cargado</span>' : '<span class="badge badge-pendiente">A definir</span>'}</td>
+        <td data-label="Tratamiento">${esc(p.tratamiento)}</td>
+        <td data-label="Precio ($)"><input type="number" min="0" step="0.01" class="input precio-input" data-id="${esc(p.id)}" value="${p.precioCents != null ? (p.precioCents / 100).toFixed(2) : ''}" placeholder="0.00" inputmode="decimal" /></td>
+        <td class="precio-estado" data-label="Estado">${p.precioCents != null ? '<span class="badge badge-confirmado">Cargado</span>' : '<span class="badge badge-pendiente">A definir</span>'}</td>
       </tr>`).join('');
   }
 }
@@ -4131,8 +4177,8 @@ function applyArancelesFilter() {
     (!q || String(r.codigo).toLowerCase().includes(q) || String(r.practica || '').toLowerCase().includes(q)));
   $('#arancelesCount').textContent = `${filtered.length} de ${arancelesRows.length} prácticas`;
   $('#arancelesTable').innerHTML = filtered.length ? filtered.map((r) => `
-    <tr><td class="mono">${esc(r.codigo)}</td><td>${esc(r.practica)}</td>
-    <td style="text-align:right" class="mono">${r.total_cents == null ? `<span class="badge badge-pendiente">${esc(r.nota || 'A convenir')}</span>` : esc(fmtOfficial(r.total_cents))}</td></tr>`).join('')
+    <tr><td class="mono" data-label="Código">${esc(r.codigo)}</td><td data-label="Práctica">${esc(r.practica)}</td>
+    <td style="text-align:right" class="mono" data-label="Total">${r.total_cents == null ? `<span class="badge badge-pendiente">${esc(r.nota || 'A convenir')}</span>` : esc(fmtOfficial(r.total_cents))}</td></tr>`).join('')
   : '<tr><td colspan="3" class="empty"><span class="big">🔍</span>Sin resultados para esa búsqueda.</td></tr>';
 }
 $('#arancelesSearch').addEventListener('input', applyArancelesFilter);
@@ -5642,12 +5688,12 @@ function renderGastos() {
   if (!list.length) { gastosTable.innerHTML = '<tr><td colspan="6" class="empty"><span class="big">🧾</span>Sin gastos cargados este mes.</td></tr>'; return; }
   gastosTable.innerHTML = list.map((g) => `
     <tr data-id="${esc(g.id)}">
-      <td>${esc(prettyDateShort(g.date))}</td>
-      <td>${esc(g.concepto)}</td>
-      <td>${esc(g.categoria || '—')}</td>
-      <td>${esc(g.proveedor || '—')}</td>
-      <td style="text-align:right" class="mono"><strong>${fmtCents(g.montoCents)}</strong></td>
-      <td><div class="row-actions"><button class="icon-btn danger" data-gact="delete" title="Eliminar">🗑</button></div></td>
+      <td data-label="Fecha">${esc(prettyDateShort(g.date))}</td>
+      <td data-label="Concepto">${esc(g.concepto)}</td>
+      <td data-label="Categoría">${esc(g.categoria || '—')}</td>
+      <td data-label="Proveedor">${esc(g.proveedor || '—')}</td>
+      <td style="text-align:right" class="mono" data-label="Monto"><strong>${fmtCents(g.montoCents)}</strong></td>
+      <td data-label=""><div class="row-actions"><button class="icon-btn danger" data-gact="delete" title="Eliminar">🗑</button></div></td>
     </tr>`).join('');
 }
 gastosMonth.addEventListener('change', renderGastos);
@@ -5696,12 +5742,12 @@ function renderIngresos() {
   if (!list.length) { ingresosTable.innerHTML = '<tr><td colspan="6" class="empty"><span class="big">💵</span>Sin ingresos cargados este mes.</td></tr>'; return; }
   ingresosTable.innerHTML = list.map((i) => `
     <tr data-id="${esc(i.id)}">
-      <td>${esc(prettyDateShort(i.date))}</td>
-      <td>${esc(i.concepto)}${i.paciente ? `<div class="muted" style="font-size:.72rem">${esc(i.paciente)}</div>` : ''}</td>
-      <td>${AREA_LABEL[i.area] || esc(i.area)}</td>
-      <td>${esc(i.medio)}</td>
-      <td style="text-align:right" class="mono"><strong>${fmtCents(i.montoCents)}</strong></td>
-      <td><div class="row-actions"><button class="icon-btn danger" data-iact="delete" title="Eliminar">🗑</button></div></td>
+      <td data-label="Fecha">${esc(prettyDateShort(i.date))}</td>
+      <td data-label="Concepto">${esc(i.concepto)}${i.paciente ? `<div class="muted" style="font-size:.72rem">${esc(i.paciente)}</div>` : ''}</td>
+      <td data-label="Área">${AREA_LABEL[i.area] || esc(i.area)}</td>
+      <td data-label="Medio">${esc(i.medio)}</td>
+      <td style="text-align:right" class="mono" data-label="Monto"><strong>${fmtCents(i.montoCents)}</strong></td>
+      <td data-label=""><div class="row-actions"><button class="icon-btn danger" data-iact="delete" title="Eliminar">🗑</button></div></td>
     </tr>`).join('');
 }
 ingresosMonth.addEventListener('change', renderIngresos);

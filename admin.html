@@ -565,6 +565,43 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 @keyframes pacPanelIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes pacPulse{0%,100%{box-shadow:0 0 0 0 rgba(18,140,74,.35)}50%{box-shadow:0 0 0 5px rgba(18,140,74,0)}}
 .pac-detail{animation:pacDetailIn .32s ease both}
+/* ---------- Cámara fantasma antes/después ---------- */
+.modal#ghostCamModal{padding:0;z-index:90}
+.ghostcam-stage{position:absolute;inset:0;background:#0c0a08;overflow:hidden;animation:ghostCamIn .3s ease both}
+@keyframes ghostCamIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#ghostCamVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ghostCamGhost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;pointer-events:none;transition:opacity .12s}
+#ghostCamGrid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ghostCamGrid line{stroke:rgba(255,255,255,.55);stroke-width:.4}
+#ghostCamGrid line.gc-cross{stroke:rgba(255,255,255,.85);stroke-width:.6}
+.ghostcam-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;padding:.6rem .8rem;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;z-index:2}
+.ghostcam-title{display:flex;flex-direction:column;font-weight:700;font-size:.95rem}
+.ghostcam-step{font-weight:400;font-size:.76rem;opacity:.92}
+.ghostcam-err{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#b3261e;color:#fff;padding:.45rem .8rem;border-radius:10px;max-width:92%;text-align:center;z-index:3;font-size:.82rem}
+.ghostcam-bottom{position:absolute;bottom:0;left:0;right:0;padding:.6rem .8rem calc(.65rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;display:flex;flex-direction:column;gap:.5rem;z-index:2}
+.ghostcam-chips{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.ghostcam-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:.32rem .75rem;font-size:.75rem;cursor:pointer;transition:background .15s,color .15s}
+.ghostcam-chip.active{background:#c9a24b;border-color:#c9a24b;color:#241a05;font-weight:700}
+.ghostcam-opacity{display:flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:.28rem .75rem;font-size:.74rem}
+.ghostcam-opacity input[type=range]{width:120px;accent-color:#c9a24b}
+.ghostcam-opacity b{min-width:2.2em;text-align:right}
+.ghostcam-actions{display:flex;align-items:center;justify-content:center;gap:1.1rem}
+.ghostcam-thumbs{display:flex;gap:.35rem;min-width:128px;justify-content:flex-end}
+.ghostcam-thumbs img{width:56px;height:74px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.9)}
+.ghostcam-shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.ghostcam-shutter span{width:58px;height:58px;border-radius:50%;background:#fff;display:block;transition:transform .12s}
+.ghostcam-shutter:active{transform:scale(.93)}
+.ghostcam-shutter:active span{transform:scale(.85)}
+.ghostcam-save{white-space:nowrap}
+.ghostcam-save:disabled{opacity:.55;cursor:not-allowed}
+.ghostcam-hint{text-align:center;font-size:.76rem;opacity:.92;margin:0}
+.ghostcam-thumb{display:flex;flex-direction:column;align-items:center;gap:.15rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:.25rem;cursor:pointer;color:#fff;font-size:.58rem;letter-spacing:.06em;font-weight:700;transition:transform .15s,background .15s}
+.ghostcam-thumb:hover{transform:translateY(-1px);background:rgba(179,38,30,.55)}
+.ghostcam-thumb img{width:54px;height:70px;object-fit:cover;border-radius:7px;display:block}
+.ghostcam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.ghostcam-flash.on{animation:ghostCamFlash .28s ease}
+@keyframes ghostCamFlash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.ghostcam-stage{animation:none}.ghostcam-flash.on{animation:none}}
 /* odontograma inline en la ficha del paciente */
 .pac-odonto-scroller{overflow-x:auto;padding-bottom:.25rem;-webkit-overflow-scrolling:touch}
 .pac-odonto-estado{font-size:.78rem;color:var(--texto-suave);margin:.05rem 0 .45rem}
@@ -645,6 +682,39 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 </style>
 </head>
 <body>
+
+  <div class="modal" id="ghostCamModal" role="dialog" aria-modal="true" aria-label="Cámara fantasma: sacar foto antes y después">
+    <div class="modal-backdrop" id="ghostCamBackdrop"></div>
+    <div class="ghostcam-stage">
+      <video id="ghostCamVideo" playsinline autoplay muted></video>
+      <img id="ghostCamGhost" alt="Foto ANTES superpuesta como guía" hidden>
+      <svg id="ghostCamGrid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="33.33" y1="0" x2="33.33" y2="100"/><line x1="66.66" y1="0" x2="66.66" y2="100"/>
+        <line x1="0" y1="33.33" x2="100" y2="33.33"/><line x1="0" y1="66.66" x2="100" y2="66.66"/>
+        <line class="gc-cross" x1="50" y1="43" x2="50" y2="57"/><line class="gc-cross" x1="43" y1="50" x2="57" y2="50"/>
+      </svg>
+      <div class="ghostcam-top">
+        <div class="ghostcam-title">📸 Cámara fantasma<span class="ghostcam-step" id="ghostCamStep">Paso 1 de 2 · Sacá la foto ANTES</span></div>
+        <button class="close-x" id="ghostCamClose" type="button" aria-label="Cerrar cámara">✕</button>
+      </div>
+      <div class="ghostcam-err" id="ghostCamErr" hidden></div>
+      <div class="ghostcam-bottom">
+        <div class="ghostcam-chips">
+          <button class="ghostcam-chip" id="ghostCamToggleGhost" type="button" hidden aria-pressed="true">👁 Fantasma: ON</button>
+          <button class="ghostcam-chip active" id="ghostCamToggleGrid" type="button" aria-pressed="true">▦ Guía: ON</button>
+          <label class="ghostcam-opacity" id="ghostCamOpacityWrap" hidden><span>Transparencia</span><input type="range" id="ghostCamOpacity" min="5" max="85" value="45" aria-label="Transparencia de la foto guía"><b id="ghostCamOpacityVal">45%</b></label>
+        </div>
+        <div class="ghostcam-actions">
+          <div class="ghostcam-thumbs" id="ghostCamThumbs" aria-label="Fotos sacadas"></div>
+          <button class="ghostcam-shutter" id="ghostCamShutter" type="button" aria-label="Sacar foto"><span></span></button>
+          <button class="btn btn-bordo ghostcam-save" id="ghostCamSave" type="button" disabled>Guardar par ✓</button>
+        </div>
+        <p class="ghostcam-hint" id="ghostCamHint">Encuadrá al paciente y tocá el botón redondo para la foto de ANTES.</p>
+      </div>
+      <div class="ghostcam-flash" id="ghostCamFlash"></div>
+    </div>
+  </div>
+
 
 <header class="topbar">
   <a class="brand" href="index.html">
@@ -1131,6 +1201,7 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
           <label class="f" for="arPaciente" style="margin:0">Paciente</label>
           <select class="input" id="arPaciente" style="max-width:320px"></select>
           <button class="btn btn-line btn-sm" id="arNewBtn" type="button">Nueva en blanco</button>
+          <button class="btn btn-bordo btn-sm" id="arGhostCamBtn" type="button" title="Saca la foto ANTES y la DESPUÉS alineadas con la cámara fantasma. Se guardan en el paciente elegido.">📸 Cámara antes/después</button>
           <span class="hint" id="arEstado" style="margin:0">Elegí un paciente para cargar o guardar su ficha.</span>
         </div>
       </div>
@@ -2722,13 +2793,17 @@ function pacBeforeAfterHtml(assets) {
       : '<div class="ba-empty">Sin foto</div>'}</div>`;
     pairHtml = `<div class="before-after-box"><div class="before-after-grid">${slot(pair[0], 'Antes')}${slot(pair[1], 'Después')}</div></div>`;
   }
+  const comparativas = assets.filter((a) => a.kind === 'documento' && /^comparativa/i.test(a.name || ''));
   return `${pairHtml}
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center">
+      <button class="btn btn-bordo btn-sm" data-pac-ghostcam type="button">📸 Sacar par antes/después</button>
       <button class="btn btn-line btn-sm" data-pac-upload="antes" type="button">+ Subir foto ANTES</button>
       <button class="btn btn-line btn-sm" data-pac-upload="despues" type="button">+ Subir foto DESPUÉS</button>
     </div>
+    <p class="hint" style="margin:.25rem 0 0">La cámara fantasma congela la foto ANTES como guía semitransparente para sacar la DESPUÉS exactamente en la misma posición.</p>
     <h4 style="margin:.6rem 0 .2rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Todas las fotos</h4>
-    ${pacThumbsHtml([...antes, ...despues], true)}`;
+    ${pacThumbsHtml([...antes, ...despues], true)}
+    ${comparativas.length ? `<h4 style="margin:.6rem 0 .2rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)">Comparativas</h4>${pacDocsHtml(comparativas)}` : ''}`;
 }
 function pacDocsHtml(list) {
   if (!list.length) return '<p class="hint" style="margin:.4rem 0 0">Todavía no hay documentos. Subí estudios, análisis, radiografías de otro lado, etc.</p>';
@@ -3126,6 +3201,186 @@ function pacDownloadAsset(asset) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* ============================================================
+   Cámara fantasma: foto ANTES congelada como guía semitransparente
+   para sacar la DESPUÉS exactamente en la misma posición.
+   Se usa desde la ficha del paciente (Antes y después) y desde Armonización.
+   ============================================================ */
+const ghostCam = { stream: null, shots: [], patientId: '' };
+const $ghost = (id) => document.getElementById(id);
+function ghostCamErr(msg) { const el = $ghost('ghostCamErr'); if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+function ghostCamStep(txt) { const el = $ghost('ghostCamStep'); if (el) el.textContent = txt; }
+function ghostCamHint(txt) { const el = $ghost('ghostCamHint'); if (el) el.textContent = txt; }
+function ghostCamRenderShots() {
+  const box = $ghost('ghostCamThumbs'); if (!box) return;
+  box.innerHTML = ghostCam.shots.map((sh, i) => `<button type="button" class="ghostcam-thumb" data-ghostcam-drop="${i}" title="Borrar la foto ${i === 0 ? 'ANTES' : 'DESPUÉS'} y volver a sacarla" aria-label="Borrar foto"><img src="${sh.dataUrl}" alt="Foto ${i === 0 ? 'antes' : 'después'}"><span>${i === 0 ? 'ANTES' : 'DESPUÉS'}</span></button>`).join('');
+  const save = $ghost('ghostCamSave'); if (save) save.disabled = ghostCam.shots.length < 2;
+}
+function ghostCamSyncStep() {
+  const ghostBtn = $ghost('ghostCamToggleGhost'), opWrap = $ghost('ghostCamOpacityWrap');
+  if (ghostCam.shots.length === 0) {
+    ghostCamStep('Paso 1 de 2 · Sacá la foto ANTES');
+    ghostCamHint('Encuadrá al paciente y tocá el botón redondo para la foto de ANTES.');
+    $ghost('ghostCamGhost').hidden = true;
+    if (ghostBtn) ghostBtn.hidden = true;
+    if (opWrap) opWrap.hidden = true;
+  } else if (ghostCam.shots.length === 1) {
+    ghostCamStep('Paso 2 de 2 · Alineá y sacá la DESPUÉS');
+    ghostCamHint('Mové la transparencia hasta ver bien la cara, alineá al paciente y sacá la foto.');
+    const g = $ghost('ghostCamGhost'); g.src = ghostCam.shots[0].dataUrl; g.hidden = false;
+    if (ghostBtn) ghostBtn.hidden = false;
+    if (opWrap) opWrap.hidden = false;
+  } else {
+    ghostCamStep('Listo · Revisá y guardá el par');
+    ghostCamHint('¿Las dos fotos quedaron en el mismo lugar? Tocá Guardar par. Si no, borrá la DESPUÉS (tocá la miniatura) y volvé a sacarla.');
+  }
+  ghostCamRenderShots();
+}
+async function ghostCamOpen(patientId) {
+  if (!patientId) { toast('Elegí un paciente primero.'); return; }
+  ghostCam.patientId = patientId;
+  ghostCam.shots = [];
+  ghostCamErr(null);
+  $('#ghostCamModal').classList.add('open');
+  $('#ghostCamShutter').innerHTML = '<span></span>';
+  $ghost('ghostCamGrid').style.display = '';
+  $ghost('ghostCamToggleGrid').classList.add('active');
+  $ghost('ghostCamToggleGrid').textContent = '▦ Guía: ON';
+  $ghost('ghostCamToggleGrid').setAttribute('aria-pressed', 'true');
+  const ghostBtn = $ghost('ghostCamToggleGhost'); ghostBtn.textContent = '👁 Fantasma: ON'; ghostBtn.setAttribute('aria-pressed', 'true');
+  $ghost('ghostCamOpacity').value = '45'; $ghost('ghostCamOpacityVal').textContent = '45%';
+  $ghost('ghostCamGhost').style.opacity = '0.45';
+  ghostCamSyncStep();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    ghostCamErr('Este navegador no permite abrir la cámara. Probá con Chrome o con Edge actualizados.');
+    return;
+  }
+  try {
+    ghostCam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1600 } }, audio: false });
+    const video = $ghost('ghostCamVideo');
+    video.srcObject = ghostCam.stream;
+    await video.play().catch(() => {});
+  } catch (e) {
+    console.error('ghostcam', e);
+    ghostCamErr('No pude abrir la cámara. Permití el acceso a la cámara en el navegador y volvé a tocar el botón. (En la PC, si no hay cámara, no se puede usar esta función.)');
+  }
+}
+function ghostCamStop() {
+  if (ghostCam.stream) { ghostCam.stream.getTracks().forEach((t) => t.stop()); ghostCam.stream = null; }
+  const video = $ghost('ghostCamVideo'); if (video) video.srcObject = null;
+}
+function ghostCamClose() { ghostCamStop(); $('#ghostCamModal').classList.remove('open'); }
+function ghostCamFlash() { const f = $ghost('ghostCamFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function ghostCamCapture() {
+  const video = $ghost('ghostCamVideo');
+  if (!video || !video.videoWidth) { toast('La cámara todavía está cargando…'); return; }
+  const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+  const w = Math.max(1, Math.round(video.videoWidth * scale));
+  const h = Math.max(1, Math.round(video.videoHeight * scale));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(video, 0, 0, w, h);
+  const dataUrl = c.toDataURL('image/jpeg', 0.86);
+  const shot = { dataUrl };
+  if (ghostCam.shots.length === 0) ghostCam.shots.push(shot);
+  else if (ghostCam.shots.length === 1) ghostCam.shots.push(shot);
+  else ghostCam.shots[1] = shot; /* rehacer la DESPUÉS */
+  ghostCamFlash();
+  ghostCamSyncStep();
+}
+function ghostCamComparativa(antesUrl, despuesUrl) {
+  return new Promise((resolve, reject) => {
+    const imgA = new Image();
+    imgA.onload = () => {
+      const imgB = new Image();
+      imgB.onload = () => {
+        const H = 1080, pad = 26, labelH = 88;
+        const wA = Math.max(1, Math.round(H * imgA.width / imgA.height));
+        const wB = Math.max(1, Math.round(H * imgB.width / imgB.height));
+        const c = document.createElement('canvas');
+        c.width = wA + wB + pad * 3;
+        c.height = H + labelH + pad * 2;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fffdf9'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(imgA, pad, pad, wA, H);
+        ctx.drawImage(imgB, pad * 2 + wA, pad, wB, H);
+        ctx.fillStyle = '#2b211f';
+        ctx.font = '700 36px Georgia, serif';
+        ctx.fillText('ANTES', pad, pad + H + 56);
+        ctx.fillText('DESPUÉS', pad * 2 + wA, pad + H + 56);
+        ctx.textAlign = 'right';
+        ctx.fillText(new Date().toLocaleDateString('es-AR'), c.width - pad, pad + H + 56);
+        ctx.textAlign = 'left';
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      imgB.onerror = () => reject(new Error('no pude procesar la foto DESPUÉS'));
+      imgB.src = despuesUrl;
+    };
+    imgA.onerror = () => reject(new Error('no pude procesar la foto ANTES'));
+    imgA.src = antesUrl;
+  });
+}
+async function ghostCamSave() {
+  if (ghostCam.shots.length < 2) return;
+  const id = ghostCam.patientId;
+  const btn = $ghost('ghostCamSave');
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const ts = Date.now();
+    const a1 = await pacInsertAsset(id, 'antes', `antes-${ts}.jpg`, 'image/jpeg', ghostCam.shots[0].dataUrl);
+    const a2 = await pacInsertAsset(id, 'despues', `despues-${ts}.jpg`, 'image/jpeg', ghostCam.shots[1].dataUrl);
+    pacAddAssetToCache(a1); pacAddAssetToCache(a2);
+    let compOk = true;
+    try {
+      const compUrl = await ghostCamComparativa(ghostCam.shots[0].dataUrl, ghostCam.shots[1].dataUrl);
+      const fecha = new Date().toLocaleDateString('es-AR');
+      const a3 = await pacInsertAsset(id, 'documento', `Comparativa antes-después ${fecha}.jpg`, 'image/jpeg', compUrl);
+      pacAddAssetToCache(a3);
+    } catch (compErr) { compOk = false; console.error('comparativa', compErr); }
+    ghostCamClose();
+    toast(compOk ? 'Fotos antes/después y comparativa guardadas ✓' : 'Fotos guardadas ✓ (la comparativa no se pudo generar)');
+    const row = document.querySelector(`#pacientesTable tr.pac-detail-row[data-detail-for="${CSS.escape(id)}"]`);
+    if (row) { const p = ((store && store.patients) || []).find((x) => x.id === id); if (p) pacRenderDetailRow(row, p); }
+    renderResumen && typeof renderResumen === 'function' && renderResumen();
+  } catch (e) {
+    console.error('ghostcam save', e);
+    if (String(e.message || e).includes('patient_assets_missing')) toast('Falta crear la tabla de archivos. Mirá el aviso amarillo en Pacientes.');
+    else toast('No se pudieron guardar las fotos. Las fotos siguen en pantalla: probá de nuevo.');
+  } finally {
+    btn.disabled = ghostCam.shots.length < 2; btn.textContent = label;
+  }
+}
+$ghost('ghostCamShutter').addEventListener('click', ghostCamCapture);
+$ghost('ghostCamSave').addEventListener('click', ghostCamSave);
+$ghost('ghostCamClose').addEventListener('click', ghostCamClose);
+$ghost('ghostCamBackdrop').addEventListener('click', ghostCamClose);
+$ghost('ghostCamOpacity').addEventListener('input', (e) => { const v = Number(e.target.value); $ghost('ghostCamGhost').style.opacity = String(v / 100); $ghost('ghostCamOpacityVal').textContent = v + '%'; });
+$ghost('ghostCamToggleGhost').addEventListener('click', () => {
+  const g = $ghost('ghostCamGhost'); g.hidden = !g.hidden;
+  const on = !g.hidden;
+  const btn = $ghost('ghostCamToggleGhost'); btn.textContent = on ? '👁 Fantasma: ON' : '👁 Fantasma: OFF'; btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+});
+$ghost('ghostCamToggleGrid').addEventListener('click', () => {
+  const grid = $ghost('ghostCamGrid'); const hidden = grid.style.display === 'none';
+  grid.style.display = hidden ? '' : 'none';
+  const btn = $ghost('ghostCamToggleGrid'); btn.classList.toggle('active', hidden); btn.textContent = hidden ? '▦ Guía: ON' : '▦ Guía: OFF'; btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+});
+$ghost('ghostCamThumbs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ghostcam-drop]'); if (!btn) return;
+  const i = Number(btn.dataset.ghostcamDrop);
+  ghostCam.shots = ghostCam.shots.slice(0, i);
+  ghostCamSyncStep();
+});
+$('#arGhostCamBtn').addEventListener('click', () => {
+  const pid = $('#arPaciente').value || arCurrentPatientId;
+  if (!pid) { toast('Elegí un paciente primero.'); return; }
+  ghostCamOpen(pid);
+});
+/* Escape y backdrops cierran también la cámara: apagar el stream */
+const closeModalsSinCamara = closeModals;
+closeModals = function () { ghostCamStop(); closeModalsSinCamara(); };
+
 $('#pacientesTable').addEventListener('click', async (e) => {
   /* pestañas de la ficha: cambia el cuadro sin re-renderizar todo */
   const tabBtn = e.target.closest('[data-pac-tab]');
@@ -3148,6 +3403,14 @@ $('#pacientesTable').addEventListener('click', async (e) => {
       panels.classList.remove('pac-show-all');
       panels.querySelectorAll('.pac-panel').forEach((pn) => pn.classList.toggle('active', pn.dataset.panel === target));
     }
+    return;
+  }
+  /* cámara fantasma desde la ficha */
+  const ghostCamBtn = e.target.closest('[data-pac-ghostcam]');
+  if (ghostCamBtn) {
+    const holder = ghostCamBtn.closest('[data-detail-for]');
+    const id = holder && holder.dataset.detailFor;
+    if (id) ghostCamOpen(id);
     return;
   }
   /* odontograma inline de la ficha */

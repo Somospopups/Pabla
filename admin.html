@@ -276,6 +276,8 @@ tbody tr:hover{background:var(--nude)}
 .hc-odonto-wrap{display:flex;gap:.9rem;align-items:flex-start;margin-top:.35rem}
 @media (max-width:860px){.hc-odonto-wrap{flex-direction:column}}
 @media (max-width:860px){.hc-sheet{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+@media screen and (max-width:1400px){.hc-tooth{width:41px;height:54px}.hc-tooth-num{font-size:9.5px}}
+@media screen and (max-width:1150px){.hc-odonto-wrap{flex-wrap:wrap}}
 .hc-odonto{border:1.5px solid #2b211f;border-radius:10px;padding:.4rem .5rem .5rem;background:#fff}
 .hc-odonto svg{display:block}
 .hc-arch-label{font-style:italic;font-size:.75rem;display:flex;align-items:center}
@@ -285,7 +287,7 @@ tbody tr:hover{background:var(--nude)}
 .hc-ref-swatch{width:30px;height:19px;border:1.5px solid #2b211f;display:inline-block;border-radius:2px;flex:0 0 auto}
 .hc-ref-count{display:flex;align-items:center;gap:.4rem;margin-top:.35rem;border-top:1.5px solid #2b211f;padding-top:.3rem}
 .hc-toolbtn{display:inline-flex;align-items:center;gap:.35rem;padding:.34rem .6rem;border:1.5px solid #cbb9ab;border-radius:10px;background:#fffdf9;cursor:pointer;font-size:.74rem;font-family:var(--font-body)}
-.hc-toolbtn.active{border-color:#6b1230;background:#f7e8ea;box-shadow:inset 0 0 0 1px #6b1230}
+.hc-toolbtn.active{border-color:#6b1230;background:#f7e8ea;box-shadow:inset 0 0 0 1.5px #6b1230;border-width:2px;font-weight:700}
 .hc-dotred{width:13px;height:13px;background:#c0392b;border-radius:3px;display:inline-block}
 .hc-dotblue{width:13px;height:13px;background:#1f5fbf;border-radius:3px;display:inline-block}
 .hc-estado-row{display:flex;gap:1.6rem;align-items:center;font-size:.76rem;margin:.5rem .2rem .1rem;flex-wrap:wrap}
@@ -304,10 +306,18 @@ tbody tr:hover{background:var(--nude)}
 .hc-tooth-face:hover{fill:#f5e9dc}
 .hc-tooth-face.red{fill:#d94f3d;stroke:#8c241a}
 .hc-tooth-face.blue{fill:#2f66c4;stroke:#173a6b}
-.hc-tooth-x{stroke:#8c241a;stroke-width:4;stroke-linecap:round}
-.hc-tooth-corona{fill:none;stroke:#2b211f;stroke-width:2.4}
-.hc-tooth-fixed{fill:none;stroke:#2b211f;stroke-width:3.4}
-.hc-tooth-removable{fill:none;stroke:#2b211f;stroke-width:2.2;stroke-dasharray:6 4}
+.hc-tooth-x{stroke-width:4;stroke-linecap:round}
+.hc-tooth-x.mark-red{stroke:#8c241a}.hc-tooth-x.mark-blue{stroke:#173a6b}
+.hc-tooth-corona{fill:none;stroke-width:2.4}
+.hc-tooth-corona.mark-red{stroke:#8c241a}.hc-tooth-corona.mark-blue{stroke:#173a6b}
+.hc-tooth-fixed{fill:none;stroke-width:3.4}
+.hc-tooth-fixed.mark-red{stroke:#8c241a}.hc-tooth-fixed.mark-blue{stroke:#173a6b}
+.hc-tooth-removable{fill:none;stroke-width:2.2;stroke-dasharray:6 4}
+.hc-tooth-removable.mark-red{stroke:#8c241a}.hc-tooth-removable.mark-blue{stroke:#173a6b}
+.hc-swatch{width:22px;height:22px;border-radius:6px;border:1.5px solid #cbb9ab;cursor:pointer;padding:0}
+.hc-swatch.red{background:#d94f3d}.hc-swatch.blue{background:#2f66c4}
+.hc-swatch.active{border-color:#6b1230;border-width:2.5px;box-shadow:0 0 0 1.5px #6b1230}
+.hc-colorlbl{font-size:.72rem;font-weight:700;color:#33291f;align-self:center}
 .hc-tooth-num{font:700 10.5px Georgia,serif;fill:#241c1a}
 /* ── Armonización orofacial · formulario oficial Allergan (idéntico al papel) ── */
 .ar2-tools{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin:.1rem 0 .55rem}
@@ -3769,17 +3779,20 @@ $('#hcOdontoChild').innerHTML =
 
 /* barra de herramientas del odontograma */
 const HC_TOOLS = [
-  ['red', '<span class="hc-dotred"></span> Existente'],
-  ['blue', '<span class="hc-dotblue"></span> Requerida'],
-  ['absent', '✕ Ausente / a extraer'],
-  ['corona', '⊙ Corona'],
-  ['fixed', '▭ Prótesis fija'],
-  ['removable', '╌ Prótesis removible'],
-  ['erase', '⌫ Borrador'],
+  ['red', '<span class="hc-dotred"></span> Existente', 'Prestaciones existentes (rojo): toca la cara de la pieza'],
+  ['blue', '<span class="hc-dotblue"></span> Requerida', 'Prestaciones requeridas (azul): toca la cara de la pieza'],
+  ['absent', '✕ Ausente / a extraer', 'Diente ausente o a extraer'],
+  ['corona', '⊙ Corona', 'Corona'],
+  ['fixed', '▭ Prótesis fija', 'Prótesis fija'],
+  ['removable', '╌ Prótesis removible', 'Prótesis removible'],
+  ['erase', '⌫ Borrador', 'Borrar marcas de la pieza'],
 ];
-document.querySelector('#hcSheet .hc-odonto').insertAdjacentHTML('afterbegin', `<div id="hcToolBar" style="display:flex;gap:.3rem;flex-wrap:wrap;margin:.1rem 0 .3rem">${HC_TOOLS.map(([k, l]) => `<button class="hc-toolbtn" data-tool="${k}" type="button">${l}</button>`).join('')}</div>`);
+document.querySelector('#hcSheet .hc-odonto').insertAdjacentHTML('afterbegin', `<div id="hcToolBar" style="display:flex;gap:.3rem;flex-wrap:wrap;margin:.1rem 0 .3rem">${HC_TOOLS.map(([k, l, tip]) => `<button class="hc-toolbtn" data-tool="${k}" type="button" title="${tip}">${l}</button>`).join('')}<span style="width:1.5px;background:#cbb9ab;align-self:stretch;margin:0 .2rem"></span><span class="hc-colorlbl">Color:</span><button class="hc-swatch red active" data-color="red" type="button" title="Pintar/Marcar en rojo (existente)"></button><button class="hc-swatch blue" data-color="blue" type="button" title="Pintar/Marcar en azul (requerido)"></button></div>`);
 let hcTool = 'red';
+let hcColor = 'red';
 $('#hcToolBar').addEventListener('click', (e) => {
+  const sw = e.target.closest('[data-color]');
+  if (sw) { hcColor = sw.dataset.color; $$('#hcToolBar .hc-swatch').forEach((b) => b.classList.toggle('active', b === sw)); return; }
   const btn = e.target.closest('[data-tool]'); if (!btn) return;
   hcTool = btn.dataset.tool;
   $$('#hcToolBar .hc-toolbtn').forEach((b) => b.classList.toggle('active', b === btn));
@@ -3797,11 +3810,12 @@ function hcRenderMarks(n) {
     const v = st && st.faces ? st.faces[f.dataset.face] : null;
     if (v) f.classList.add(v);
   });
+  const mc = (v) => (v === 'blue' ? 'blue' : 'red');
   let inner = '';
-  if (st && st.ausente) inner += '<line class="hc-tooth-x" x1="9" y1="19" x2="37" y2="51"/><line class="hc-tooth-x" x1="37" y1="19" x2="9" y2="51"/>';
-  if (st && st.corona) inner += '<circle class="hc-tooth-corona" cx="23" cy="35" r="13"/>';
-  if (st && st.fija) inner += '<rect class="hc-tooth-fixed" x="3" y="13" width="40" height="44" rx="3"/>';
-  if (st && st.removible) inner += '<rect class="hc-tooth-removable" x="3" y="13" width="40" height="44" rx="3"/>';
+  if (st && st.ausente) inner += `<line class="hc-tooth-x mark-${mc(st.ausente)}" x1="9" y1="19" x2="37" y2="51"/><line class="hc-tooth-x mark-${mc(st.ausente)}" x1="37" y1="19" x2="9" y2="51"/>`;
+  if (st && st.corona) inner += `<circle class="hc-tooth-corona mark-${mc(st.corona)}" cx="23" cy="35" r="13"/>`;
+  if (st && st.fija) inner += `<rect class="hc-tooth-fixed mark-${mc(st.fija)}" x="3" y="13" width="40" height="44" rx="3"/>`;
+  if (st && st.removible) inner += `<rect class="hc-tooth-removable mark-${mc(st.removible)}" x="3" y="13" width="40" height="44" rx="3"/>`;
   g.innerHTML = inner;
 }
 function hcRenderAllMarks() { Object.keys(hcOdonto).forEach(hcRenderMarks); }
@@ -3810,7 +3824,14 @@ $('#hcPage2').addEventListener('click', (e) => {
   const n = toothEl.dataset.tooth;
   const face = e.target.closest('.hc-tooth-face');
   if (hcTool === 'red' || hcTool === 'blue') {
-    if (!face) return;
+    const ALL_FACES = ['vestibular', 'lingual', 'distal', 'mesial', 'oclusal'];
+    if (!face) {
+      const t = hcEnsureTooth(n);
+      const allOn = ALL_FACES.every((f) => t.faces[f] === hcTool);
+      ALL_FACES.forEach((f) => { t.faces[f] = allOn ? null : hcTool; });
+      if (hcToothEmpty(t)) delete hcOdonto[n];
+      hcDirty = true; hcRenderMarks(n); return;
+    }
     const t = hcEnsureTooth(n);
     const cur = t.faces[face.dataset.face];
     t.faces[face.dataset.face] = cur === hcTool ? null : hcTool;
@@ -3821,7 +3842,7 @@ $('#hcPage2').addEventListener('click', (e) => {
   const keyMap = { absent: 'ausente', corona: 'corona', fixed: 'fija', removable: 'removible' };
   const k = keyMap[hcTool]; if (!k) return;
   const t = hcEnsureTooth(n);
-  t[k] = !t[k];
+  t[k] = t[k] ? null : hcColor;
   if (hcToothEmpty(t)) delete hcOdonto[n];
   hcDirty = true; hcRenderMarks(n);
 });

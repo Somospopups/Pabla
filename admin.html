@@ -315,6 +315,10 @@ tbody tr:hover{background:var(--nude)}
 .hc-tooth-removable{fill:none;stroke-width:2.2;stroke-dasharray:6 4}
 .hc-tooth-removable.mark-red{stroke:#8c241a}.hc-tooth-removable.mark-blue{stroke:#173a6b}
 .hc-swatch{width:22px;height:22px;border-radius:6px;border:1.5px solid #cbb9ab;cursor:pointer;padding:0}
+.hc-tooth-seal{fill:none;stroke-width:2.6;stroke-linejoin:round}
+.hc-tooth-seal.mark-red{stroke:#8c241a}.hc-tooth-seal.mark-blue{stroke:#173a6b}
+.hc-tooth-unerupted{stroke-width:3;stroke-linecap:round}
+.hc-tooth-unerupted.mark-red{stroke:#8c241a}.hc-tooth-unerupted.mark-blue{stroke:#173a6b}
 .hc-swatch.red{background:#d94f3d}.hc-swatch.blue{background:#2f66c4}
 .hc-swatch.active{border-color:#6b1230;border-width:2.5px;box-shadow:0 0 0 1.5px #6b1230}
 .hc-colorlbl{font-size:.72rem;font-weight:700;color:#33291f;align-self:center}
@@ -1033,6 +1037,8 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
               <div class="ref-row"><span class="hc-ref-swatch" style="border-width:3px"></span> Prótesis fija</div>
               <div class="ref-row"><span class="hc-ref-swatch" style="border-style:dashed"></span> Prótesis removible</div>
               <div class="ref-row"><span class="hc-ref-swatch" style="border-radius:50%"></span> Coronas</div>
+              <div class="ref-row"><span class="hc-ref-swatch" style="display:grid;place-items:center;font-weight:700;color:#2b211f">△</span> Selladores</div>
+              <div class="ref-row"><span class="hc-ref-swatch" style="display:grid;place-items:center;font-weight:700;color:#2b211f">=</span> No erupcionados</div>
               <div class="hc-ref-count"><span style="font-size:.66rem;font-weight:700;line-height:1.15">CANTIDAD DE DIENTES<br>EXISTENTES</span><input class="hc-input" data-hc="cant_dientes" style="max-width:3.4rem;text-align:center;font-weight:700" inputmode="numeric" /></div>
             </div>
           </div>
@@ -3785,6 +3791,8 @@ const HC_TOOLS = [
   ['corona', '⊙ Corona', 'Corona'],
   ['fixed', '▭ Prótesis fija', 'Prótesis fija'],
   ['removable', '╌ Prótesis removible', 'Prótesis removible'],
+  ['sellador', '△ Selladores', 'Selladores: triángulo (usá Color para rojo o azul)'],
+  ['noerup', '= No erupcionados', 'Diente no erupcionado: dos rayas paralelas acostadas (rojo)'],
   ['erase', '⌫ Borrador', 'Borrar marcas de la pieza'],
 ];
 document.querySelector('#hcSheet .hc-odonto').insertAdjacentHTML('afterbegin', `<div id="hcToolBar" style="display:flex;gap:.3rem;flex-wrap:wrap;margin:.1rem 0 .3rem">${HC_TOOLS.map(([k, l, tip]) => `<button class="hc-toolbtn" data-tool="${k}" type="button" title="${tip}">${l}</button>`).join('')}<span style="width:1.5px;background:#cbb9ab;align-self:stretch;margin:0 .2rem"></span><span class="hc-colorlbl">Color:</span><button class="hc-swatch red active" data-color="red" type="button" title="Pintar/Marcar en rojo (existente)"></button><button class="hc-swatch blue" data-color="blue" type="button" title="Pintar/Marcar en azul (requerido)"></button></div>`);
@@ -3799,8 +3807,8 @@ $('#hcToolBar').addEventListener('click', (e) => {
 });
 $('#hcToolBar [data-tool="red"]').classList.add('active');
 
-function hcEnsureTooth(n) { return (hcOdonto[n] = hcOdonto[n] || { faces: {}, ausente: false, corona: false, fija: false, removible: false }); }
-function hcToothEmpty(t) { return !Object.values(t.faces).some(Boolean) && !t.ausente && !t.corona && !t.fija && !t.removible; }
+function hcEnsureTooth(n) { return (hcOdonto[n] = hcOdonto[n] || { faces: {}, ausente: false, corona: false, fija: false, removible: false, sellador: null, noerup: null }); }
+function hcToothEmpty(t) { return !Object.values(t.faces).some(Boolean) && !t.ausente && !t.corona && !t.fija && !t.removible && !t.sellador && !t.noerup; }
 function hcRenderMarks(n) {
   const g = document.querySelector(`[data-marks="${n}"]`);
   if (!g) return;
@@ -3816,6 +3824,8 @@ function hcRenderMarks(n) {
   if (st && st.corona) inner += `<circle class="hc-tooth-corona mark-${mc(st.corona)}" cx="23" cy="35" r="13"/>`;
   if (st && st.fija) inner += `<rect class="hc-tooth-fixed mark-${mc(st.fija)}" x="3" y="13" width="40" height="44" rx="3"/>`;
   if (st && st.removible) inner += `<rect class="hc-tooth-removable mark-${mc(st.removible)}" x="3" y="13" width="40" height="44" rx="3"/>`;
+  if (st && st.sellador) inner += `<path class="hc-tooth-seal mark-${mc(st.sellador)}" d="M23 17 L36.5 45 H9.5 Z"/>`;
+  if (st && st.noerup) inner += `<line class="hc-tooth-unerupted mark-${mc(st.noerup)}" x1="9" y1="24" x2="37" y2="24"/><line class="hc-tooth-unerupted mark-${mc(st.noerup)}" x1="9" y1="34" x2="37" y2="34"/>`;
   g.innerHTML = inner;
 }
 function hcRenderAllMarks() { Object.keys(hcOdonto).forEach(hcRenderMarks); }
@@ -3839,7 +3849,7 @@ $('#hcPage2').addEventListener('click', (e) => {
     hcDirty = true; hcRenderMarks(n); return;
   }
   if (hcTool === 'erase') { delete hcOdonto[n]; hcDirty = true; hcRenderMarks(n); return; }
-  const keyMap = { absent: 'ausente', corona: 'corona', fixed: 'fija', removable: 'removible' };
+  const keyMap = { absent: 'ausente', corona: 'corona', fixed: 'fija', removable: 'removible', sellador: 'sellador', noerup: 'noerup' };
   const k = keyMap[hcTool]; if (!k) return;
   const t = hcEnsureTooth(n);
   t[k] = t[k] ? null : hcColor;
@@ -4039,6 +4049,9 @@ function hcBuildShareText() {
       if (s.corona) partes.push('corona');
       if (s.fija) partes.push('prótesis fija');
       if (s.removible) partes.push('prótesis removible');
+      const markWord = (v) => (v === 'blue' ? 'azul' : 'rojo');
+      if (s.sellador) partes.push(`sellador (${markWord(s.sellador)})`);
+      if (s.noerup) partes.push(`no erupcionado (${markWord(s.noerup)})`);
       if (partes.length) L.push(`${n}: ${partes.join(', ')}`);
     }
   }

@@ -6,6 +6,7 @@
 let WA_NUMBER = '5493512166540';
 let IG_URL = 'https://www.instagram.com/od.pablabonaudi';
 let WA_DISPLAY = '351 216 6540';
+let MAPS_URL = 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96'; /* ficha del consultorio (la edita Pabla desde el panel) */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mdLite = (s) => esc(s)
   .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
@@ -115,7 +116,6 @@ function renderMinis(area) {
 
 /* ---------- Render de tarjetas de tratamientos ---------- */
 const bookSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
-const flipIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 const undoSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
 
 function renderCards(gridId, area) {
@@ -130,7 +130,6 @@ function renderCards(gridId, area) {
       <div class="tcard-flip-inner">
         <div class="tcard-face tcard-face-front">
           <button type="button" class="tcard-flip-zone" data-flip-toggle aria-expanded="false" aria-label="Ver información completa de ${esc(s.name)}">
-            <span class="tcard-flip-icon" aria-hidden="true">${flipIconSvg}</span>
             <span class="tcard-icon" aria-hidden="true">${iconSvg(s.icon)}</span>
             <span class="tcard-title">${esc(s.name)}</span>
             <span class="tcard-text">${esc(s.desc)}</span>
@@ -208,14 +207,19 @@ refreshCardsFromCloud();
 async function refreshSiteSettings() {
   if (!SUPABASE_CFG.url || !SUPABASE_CFG.anonKey) return;
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4000);
-    const res = await fetch(`${SUPABASE_CFG.url}/rest/v1/site_settings?select=whatsapp,whatsapp_display,instagram&id=eq.1`, {
-      headers: { apikey: SUPABASE_CFG.anonKey, Authorization: 'Bearer ' + SUPABASE_CFG.anonKey },
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) return;
+    const attempts = ['whatsapp,whatsapp_display,instagram,maps_url', 'whatsapp,whatsapp_display,instagram'];
+    let res = null;
+    for (const cols of attempts) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const r0 = await fetch(`${SUPABASE_CFG.url}/rest/v1/site_settings?select=${cols}&id=eq.1`, {
+        headers: { apikey: SUPABASE_CFG.anonKey, Authorization: 'Bearer ' + SUPABASE_CFG.anonKey },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (r0.ok) { res = r0; break; }
+    }
+    if (!res) return;
     const rows = await res.json();
     const cfg = Array.isArray(rows) ? rows[0] : rows;
     if (!cfg) return;
@@ -223,6 +227,9 @@ async function refreshSiteSettings() {
     if (wa) WA_NUMBER = wa;
     if (cfg.whatsapp_display) WA_DISPLAY = String(cfg.whatsapp_display);
     if (cfg.instagram) IG_URL = String(cfg.instagram);
+    const rawMaps = String(cfg.maps_url || '').trim();
+    if (/^https?:\/\//i.test(rawMaps)) MAPS_URL = rawMaps;
+    document.querySelectorAll('.maps-link').forEach((el) => { el.setAttribute('href', MAPS_URL); });
     applyWaLinks();
     document.querySelectorAll('.wa-number').forEach((el) => { el.textContent = WA_DISPLAY; });
     document.querySelectorAll('.tel-link').forEach((el) => { el.setAttribute('href', 'tel:+' + WA_NUMBER); });

@@ -288,7 +288,6 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 
 /* cara frontal: botón grande que gira la tarjeta */
 .tcard-flip-zone {
-  position: relative;
   flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
   background: none; border: none; padding: 0; margin: 0; cursor: pointer;
   font-family: var(--font-body); border-radius: 12px;
@@ -301,31 +300,17 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 .tcard-text { font-size: .8rem; color: var(--texto-suave); line-height: 1.5; margin-bottom: .6rem; }
 .treatments-alt .tcard-title { color: #fdf3ec; }
 .treatments-alt .tcard-text { color: rgba(253,243,236,.72); }
-.tcard-flip-icon {
-  position: absolute; top: 1rem; right: 1rem;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: grid; place-items: center;
-  color: var(--bordo); background: rgba(94,18,36,.08);
-  border: 1.5px solid rgba(94,18,36,.16);
-  transition: transform .45s cubic-bezier(.35,.9,.3,1.15), background .25s ease;
-}
-.tcard-flip-icon svg { width: 21px; height: 21px; }
-.treatments-alt .tcard-flip-icon {
-  color: var(--dorado-suave); background: rgba(228,200,122,.14);
-  border-color: rgba(228,200,122,.4);
-}
-.tcard-flip-zone:hover .tcard-flip-icon,
-.tcard-flip-zone:focus-visible .tcard-flip-icon { animation: none; transform: rotate(160deg); background: rgba(94,18,36,.16); }
-.treatments-alt .tcard-flip-zone:hover .tcard-flip-icon,
-.treatments-alt .tcard-flip-zone:focus-visible .tcard-flip-icon { background: rgba(228,200,122,.24); }
-@keyframes flipNudge {
-  0%, 84%, 100% { transform: rotate(0deg); }
-  89% { transform: rotate(-40deg) scale(1.06); }
-  94% { transform: rotate(24deg) scale(1.03); }
-  97% { transform: rotate(-8deg); }
-}
-.tcard-face-front .tcard-flip-icon { animation: flipNudge 5.5s ease-in-out 1.2s infinite; }
 .tcard-flip-zone:focus-visible { outline: 2px solid var(--dorado); outline-offset: 4px; }
+/* el ícono propio de la tarjeta gira sobre sí mismo como pista de que la tarjeta se da vuelta */
+@keyframes tcardIconSpin {
+  0%, 86%, 100% { transform: rotateY(0deg); }
+  90% { transform: rotateY(-165deg) scale(1.04); }
+  94% { transform: rotateY(-205deg); }
+  98% { transform: rotateY(-360deg); }
+}
+.tcard-flip .tcard-icon { animation: tcardIconSpin 6s ease-in-out 1.4s infinite; }
+.tcard-flip .tcard-flip-zone:hover .tcard-icon,
+.tcard-flip .tcard-flip-zone:focus-visible .tcard-icon { animation: iconWiggle .65s ease; }
 
 /* cara trasera: toda la información */
 .tcard-back-return {
@@ -356,7 +341,8 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 .tcard-back-foot { margin-top: auto; padding-top: .35rem; }
 @media (prefers-reduced-motion: reduce) {
   .tcard-flip-inner { transition: none; }
-  }
+  .tcard-flip .tcard-icon { animation: none; }
+}
 
 /* ---------- Turnero ---------- */
 .booking { padding: 5rem 0; background: var(--crema); position: relative; }
@@ -653,6 +639,33 @@ textarea { resize: vertical; }
 .reviews-box p { color: rgba(253,243,236,.78); max-width: 48ch; margin: 0 auto 1.3rem; font-size: .95rem; }
 .reviews-box .btn-outline { color: #fdf3ec; border-color: rgba(253,243,236,.4); }
 .reviews-box .btn-outline:hover { background: #fdf3ec; color: var(--vino); border-color: #fdf3ec; }
+
+.maps-box {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  max-width: 640px; margin: 0 auto 1.6rem; text-align: left;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(228,200,122,.32);
+  border-radius: 16px; padding: .85rem 1.1rem;
+}
+.maps-pin {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(228,200,122,.14); border: 1.5px solid rgba(228,200,122,.4);
+  color: var(--dorado-suave);
+}
+.maps-copy { flex: 1 1 0; min-width: 0; }
+.maps-title { color: #fdf3ec; font-size: .95rem; margin: 0; }
+.maps-title strong { color: var(--dorado-suave); font-weight: 600; }
+.maps-hours { color: rgba(253,243,236,.68); font-size: .78rem; margin: .15rem 0 0; }
+.maps-btn {
+  flex: 0 0 auto; background: transparent; color: var(--dorado-suave);
+  border: 1.5px solid rgba(228,200,122,.5);
+}
+.maps-btn:hover { background: var(--dorado-suave); color: var(--vino); border-color: var(--dorado-suave); }
+@media (max-width: 560px) {
+  .maps-box { flex-direction: column; text-align: center; justify-content: center; }
+  .maps-copy { min-width: 0; }
+  .maps-btn { width: 100%; }
+}
 
 
 

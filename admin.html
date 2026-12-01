@@ -1561,12 +1561,14 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
       <div class="panel" id="contactoPanel">
         <div class="panel-head"><h2>Contacto del sitio</h2><span class="muted" id="contactoEstado"></span></div>
         <div class="panel-body">
-          <p class="hint" style="margin-top:0">Estos datos se aplican en TODA la web pública: botones de WhatsApp, teléfono de llamada, número visible, Instagram (botones y mensajes) y hasta las respuestas frecuentes. Se ve al instante con solo recargar la página.</p>
+          <p class="hint" style="margin-top:0">Estos datos se aplican en TODA la web pública: botones de WhatsApp, teléfono de llamada, número visible, Instagram (botones y mensajes), "Cómo llegar" y "Dejar reseña en Google". Se ve al instante con solo recargar la página.</p>
           <div class="grid2">
             <div class="field"><label class="f" for="siteWa">WhatsApp (código de país + número, solo dígitos)</label><input class="input" id="siteWa" inputmode="numeric" placeholder="Ej.: 5493512166540" maxlength="15" /></div>
             <div class="field"><label class="f" for="siteWaDisplay">Cómo se muestra en la web</label><input class="input" id="siteWaDisplay" placeholder="Ej.: 351 216 6540" maxlength="24" /></div>
           </div>
           <div class="field"><label class="f" for="siteIg">Instagram (link completo)</label><input class="input" id="siteIg" inputmode="url" placeholder="https://www.instagram.com/od.pablabonaudi" maxlength="120" /></div>
+          <div class="field"><label class="f" for="siteMaps">Google Maps del consultorio (link corto; lo usan los botones "Cómo llegar" y "Dejar reseña en Google")</label><input class="input" id="siteMaps" inputmode="url" placeholder="https://maps.app.goo.gl/..." maxlength="300" /></div>
+          <p class="hint" id="contactoMapsHint" hidden style="margin:.15rem 0 .6rem">Falta un paso único para guardar este campo: pegá este SQL en el editor SQL de Supabase y recargá el panel:<br><code id="contactoMapsSql">alter table public.site_settings add column if not exists maps_url text not null default 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96';</code></p>
           <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><button class="btn btn-bordo" id="saveContactoBtn" type="button">Guardar contacto</button><span class="hint" id="contactoMissing" hidden style="margin:0">Falta la tabla <code>site_settings</code>: corré el mismo SQL del aviso de abajo (ya está incluido).</span></div>
         </div>
       </div>
@@ -2311,8 +2313,11 @@ create table if not exists public.site_settings (
   whatsapp         text not null default '5493512166540',
   whatsapp_display text not null default '351 216 6540',
   instagram        text not null default 'https://www.instagram.com/od.pablabonaudi',
+  maps_url         text not null default 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96',
   updated_at       timestamptz not null default now()
 );
+
+alter table public.site_settings add column if not exists maps_url text not null default 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96';
 
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 
@@ -2371,20 +2376,28 @@ function accessCard(item, editable) {
 }
 async function loadContactoSite() {
   try {
-    const res = await sbFetch('/rest/v1/site_settings?select=whatsapp,whatsapp_display,instagram&id=eq.1');
-    if (!res.ok) throw new Error('settings');
+    const attempts = ['whatsapp,whatsapp_display,instagram,maps_url', 'whatsapp,whatsapp_display,instagram'];
+    let res = null;
+    for (const cols of attempts) {
+      const r0 = await sbFetch('/rest/v1/site_settings?select=' + cols + '&id=eq.1');
+      if (r0.ok) { res = r0; break; }
+    }
+    if (!res) throw new Error('settings');
     const rows = await res.json();
     const r = Array.isArray(rows) ? rows[0] : rows;
     if (!r) throw new Error('settings');
+    const withMaps = Object.prototype.hasOwnProperty.call(r, 'maps_url');
     $('#siteWa').value = r.whatsapp || '';
     $('#siteWaDisplay').value = r.whatsapp_display || '';
     $('#siteIg').value = r.instagram || '';
+    $('#siteMaps').value = withMaps && r.maps_url ? r.maps_url : 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96';
+    $('#contactoMapsHint').hidden = withMaps;
     $('#contactoMissing').hidden = true;
     $('#contactoEstado').textContent = 'Conectado';
   } catch (e) {
     $('#contactoMissing').hidden = false;
     $('#contactoEstado').textContent = 'Falta crear la tabla (SQL abajo)';
-    if (!$('#siteWa').value) { $('#siteWa').value = '5493512166540'; $('#siteWaDisplay').value = '351 216 6540'; $('#siteIg').value = 'https://www.instagram.com/od.pablabonaudi'; }
+    if (!$('#siteWa').value) { $('#siteWa').value = '5493512166540'; $('#siteWaDisplay').value = '351 216 6540'; $('#siteIg').value = 'https://www.instagram.com/od.pablabonaudi'; $('#siteMaps').value = 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96'; }
   }
 }
 $('#saveContactoBtn').addEventListener('click', async () => {
@@ -2394,13 +2407,31 @@ $('#saveContactoBtn').addEventListener('click', async () => {
   const ig = /^https?:\/\//i.test(igRaw) ? igRaw : 'https://' + igRaw;
   if (!/instagram\.com\//i.test(ig)) { toast('El link tiene que ser de instagram.com (ej.: https://www.instagram.com/usuario)'); return; }
   const display = $('#siteWaDisplay').value.trim() || wa;
+  const mapsRaw = $('#siteMaps').value.trim();
+  const maps = mapsRaw ? (/^https?:\/\//i.test(mapsRaw) ? mapsRaw : 'https://' + mapsRaw) : 'https://maps.app.goo.gl/yB7AMWc9KiVQpic96';
+  if (mapsRaw && !/^https?:\/\/[^\s]+$/i.test(mapsRaw) && !/^[^\s.]+\.[^\s]+$/i.test(mapsRaw)) { toast('El link de Google Maps parece inválido (ej.: https://maps.app.goo.gl/...).'); return; }
+  let mapsFallback = false;
   const done = await persist(async () => {
-    const res = await sbFetch('/rest/v1/site_settings?id=eq.1', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: { whatsapp: wa, whatsapp_display: display, instagram: ig, updated_at: new Date().toISOString() } });
-    if (!res.ok) throw new Error('save');
+    const body = { whatsapp: wa, whatsapp_display: display, instagram: ig, maps_url: maps, updated_at: new Date().toISOString() };
+    let res = await sbFetch('/rest/v1/site_settings?id=eq.1', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body });
+    if (!res.ok) {
+      /* quizá falta la columna maps_url: guardar el resto y avisar */
+      const body2 = { whatsapp: wa, whatsapp_display: display, instagram: ig, updated_at: new Date().toISOString() };
+      const res2 = await sbFetch('/rest/v1/site_settings?id=eq.1', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: body2 });
+      if (!res2.ok) throw new Error('save');
+      mapsFallback = true;
+    }
   }, 'No se pudo guardar el contacto. ¿Ya corriste el SQL (tiene que decir Success)?');
   if (!done) return;
+  if (mapsFallback) {
+    $('#contactoMapsHint').hidden = false;
+    $('#contactoEstado').textContent = 'Guardado (sin el link de Maps)';
+    toast('Se guardó el contacto, pero falta el paso único del SQL para guardar el link de Maps (mirá el aviso).');
+    return;
+  }
+  $('#contactoMapsHint').hidden = true;
   $('#contactoEstado').textContent = 'Guardado ✓';
-  toast('Contacto actualizado en toda la web ✓');
+  toast('Contacto y Google Maps actualizados en toda la web ✓');
 });
 function renderAccessGrids() {
   if (!store) return;

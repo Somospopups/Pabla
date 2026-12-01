@@ -589,44 +589,47 @@ textarea { resize: vertical; }
 .gift-copy p { color: rgba(253,243,236,.78); font-size: .92rem; max-width: 52ch; }
 .gift-card .btn { flex-shrink: 0; }
 
-.reviews-box {
-  text-align: center; padding: 2.1rem 2rem; border-radius: var(--radius);
+.final-duo {
+  display: flex; align-items: stretch; max-width: 880px; margin: 0 auto 2.6rem;
   background: rgba(0,0,0,.22); border: 1px solid rgba(228,200,122,.32);
-  max-width: 640px; margin: 0 auto 2.6rem;
+  border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 12px 40px rgba(0,0,0,.28);
 }
-.reviews-stars { color: var(--dorado-suave); font-size: 1.5rem; letter-spacing: .3em; margin-bottom: .8rem; text-shadow: 0 0 18px rgba(228,200,122,.5); }
-.reviews-box h3 { font-family: var(--font-display); color: #fdf3ec; font-size: 1.6rem; margin-bottom: .5rem; }
-.reviews-box em { color: var(--dorado-suave); }
-.reviews-box p { color: rgba(253,243,236,.78); max-width: 48ch; margin: 0 auto 1.3rem; font-size: .95rem; }
-.reviews-box .btn-outline { color: #fdf3ec; border-color: rgba(253,243,236,.4); }
-.reviews-box .btn-outline:hover { background: #fdf3ec; color: var(--vino); border-color: #fdf3ec; }
-
-.maps-box {
-  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
-  max-width: 640px; margin: 0 auto 1.6rem; text-align: left;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(228,200,122,.32);
-  border-radius: 16px; padding: .85rem 1.1rem;
+.final-col {
+  flex: 1 1 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 1.9rem 1.7rem;
 }
+.final-divider {
+  flex: 0 0 auto; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(228,200,122,.45) 22%, rgba(228,200,122,.45) 78%, transparent);
+}
+.reviews-stars { color: var(--dorado-suave); font-size: 1.5rem; letter-spacing: .3em; margin-bottom: .7rem; text-shadow: 0 0 18px rgba(228,200,122,.5); }
+.final-duo h3 { font-family: var(--font-display); color: #fdf3ec; font-size: 1.5rem; margin: 0 0 .45rem; }
+.final-duo h3 em { color: var(--dorado-suave); }
+.final-duo p { color: rgba(253,243,236,.78); max-width: 42ch; margin: 0 auto 1.05rem; font-size: .92rem; line-height: 1.55; }
+.final-col-reviews .btn-outline { color: #fdf3ec; border-color: rgba(253,243,236,.4); }
+.final-col-reviews .btn-outline:hover { background: #fdf3ec; color: var(--vino); border-color: #fdf3ec; }
+.final-col-maps { gap: .75rem; }
 .maps-pin {
-  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: rgba(228,200,122,.14); border: 1.5px solid rgba(228,200,122,.4);
-  color: var(--dorado-suave);
+  width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(228,200,122,.14); border: 1.5px solid rgba(228,200,122,.42);
+  color: var(--dorado-suave); box-shadow: inset 0 0 16px rgba(228,200,122,.16);
 }
-.maps-copy { flex: 1 1 0; min-width: 0; }
-.maps-title { color: #fdf3ec; font-size: .95rem; margin: 0; }
-.maps-title strong { color: var(--dorado-suave); font-weight: 600; }
-.maps-hours { color: rgba(253,243,236,.68); font-size: .78rem; margin: .15rem 0 0; }
+.maps-title { color: #fdf3ec; font-size: 1.12rem; line-height: 1.35; margin: 0; }
+.maps-title strong { color: var(--dorado-suave); font-weight: 600; font-size: 1.32rem; }
 .maps-btn {
-  flex: 0 0 auto; background: transparent; color: var(--dorado-suave);
+  background: transparent; color: var(--dorado-suave);
   border: 1.5px solid rgba(228,200,122,.5);
 }
 .maps-btn:hover { background: var(--dorado-suave); color: var(--vino); border-color: var(--dorado-suave); }
-@media (max-width: 560px) {
-  .maps-box { flex-direction: column; text-align: center; justify-content: center; }
-  .maps-copy { min-width: 0; }
-  .maps-btn { width: 100%; }
+@media (max-width: 640px) {
+  .final-duo { flex-direction: column; max-width: 460px; }
+  .final-col { padding: 1.5rem 1.2rem; }
+  .final-divider {
+    width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(228,200,122,.45) 22%, rgba(228,200,122,.45) 78%, transparent);
+  }
+  .final-duo .btn { width: 100%; justify-content: center; }
 }
 
 

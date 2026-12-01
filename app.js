@@ -71,9 +71,32 @@ const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t
    PHOTO_SET se llena con los ids de treatments que tienen fotos. */
 let PHOTO_SET = new Set();
 const cardHasDetail = (s) => !!((s.details && String(s.details).trim()) || (s.id && PHOTO_SET.has(s.id)));
-const detailBtnHtml = (area, i, s, mini) => cardHasDetail(s)
-  ? `<button type="button" class="${mini ? 'mini-card-more' : 'tcard-btn tcard-btn-more'}" data-treat-detail="${esc(area)}:${i}">Más detalle<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`
+const detailBtnHtml = (area, i, s) => cardHasDetail(s)
+  ? `<button type="button" class="mini-card-more" data-treat-detail="${esc(area)}:${i}">Más detalle<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`
   : '';
+
+/* párrafos del detalle con formato liviano (compartido: modal y vuelta de tarjeta) */
+function detailsHtml(det) {
+  const t = String(det || '').trim();
+  if (!t) return '';
+  return t.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => `<p>${mdLite(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
+}
+
+/* fotos del tratamiento en un contenedor (compartido: modal y vuelta de tarjeta) */
+function fillTreatGallery(container, treatmentId, onDone) {
+  const done = () => { if (typeof onDone === 'function') onDone(); };
+  if (!container) return;
+  if (!treatmentId || !SUPABASE_CFG.url || !SUPABASE_CFG.anonKey) { container.innerHTML = ''; done(); return; }
+  container.innerHTML = '<p class="treat-gallery-loading">Cargando fotos…</p>';
+  fetch(`${SUPABASE_CFG.url}/rest/v1/treatment_assets?treatment_id=eq.${encodeURIComponent(treatmentId)}&select=id,name,mime,data&order=created_at.asc`, {
+    headers: { apikey: SUPABASE_CFG.anonKey, Authorization: 'Bearer ' + SUPABASE_CFG.anonKey },
+  }).then((r) => (r.ok ? r.json() : [])).then((rows) => {
+    const list = Array.isArray(rows) ? rows : [];
+    container.innerHTML = list.map((a) => `<button type="button" class="treat-thumb" aria-label="Ampliar foto"><img src="${esc(tassetDataUrl(a))}" alt="${esc(a.name || 'Foto del tratamiento')}" loading="lazy"></button>`).join('');
+    done();
+  }).catch(() => { container.innerHTML = ''; done(); });
+}
 
 /* ---------- Mini tarjetas para el celular (vuelta de las áreas) ---------- */
 const miniReserveSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
@@ -85,26 +108,53 @@ function renderMinis(area) {
       <div class="mini-card-icon">${iconSvg(s.icon)}</div>
       <h4>${esc(s.name)}</h4>
       <p>${esc(s.desc)}</p>
-      ${detailBtnHtml(area, i, s, true)}
+      ${detailBtnHtml(area, i, s)}
       <button type="button" class="mini-card-book" data-book-open data-book-area="${esc(area)}" data-book-treatment="${esc(s.name)}">${miniReserveSvg}Reservar</button>
     </article>`).join('');
 }
 
 /* ---------- Render de tarjetas de tratamientos ---------- */
+const bookSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
+const chevronSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const undoSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
+
 function renderCards(gridId, area) {
   renderMinis(area);
   const grid = document.getElementById(gridId);
   if (!grid) return;
-  grid.innerHTML = SERVICES[area].map((s, i) => `
+  grid.innerHTML = SERVICES[area].map((s, i) => {
+    const bookBtn = `<button class="tcard-btn tcard-btn-book" data-book-open data-book-area="${esc(area)}" data-book-treatment="${esc(s.name)}">${bookSvg}Reservar turno</button>`;
+    if (cardHasDetail(s)) {
+      return `
+    <article class="tcard tcard-flip" data-card-flip>
+      <div class="tcard-flip-inner">
+        <div class="tcard-face tcard-face-front">
+          <button type="button" class="tcard-flip-zone" data-flip-toggle aria-expanded="false" aria-label="Ver información completa de ${esc(s.name)}">
+            <span class="tcard-icon" aria-hidden="true">${iconSvg(s.icon)}</span>
+            <span class="tcard-title">${esc(s.name)}</span>
+            <span class="tcard-text">${esc(s.desc)}</span>
+            <span class="tcard-flip-hint">Tocá para ver toda la info${chevronSvg}</span>
+          </button>
+          <div class="tcard-actions">${bookBtn}</div>
+        </div>
+        <div class="tcard-face tcard-face-back" aria-hidden="true">
+          <button type="button" class="tcard-back-return" data-flip-toggle tabindex="-1" aria-label="Volver a la tarjeta">${undoSvg}<span>Volver</span></button>
+          <h3 class="tcard-back-title">${esc(s.name)}</h3>
+          <div class="treat-details tcard-back-details">${detailsHtml(s.details)}</div>
+          <div class="treat-gallery tcard-back-gallery" data-gallery-id="${esc(s.id || '')}" aria-label="Fotos del tratamiento"></div>
+          <div class="tcard-actions tcard-back-foot">${bookBtn}</div>
+        </div>
+      </div>
+    </article>`;
+    }
+    return `
     <article class="tcard">
       <div class="tcard-icon">${iconSvg(s.icon)}</div>
       <h3>${esc(s.name)}</h3>
       <p>${esc(s.desc)}</p>
-      <div class="tcard-actions">
-        <button class="tcard-btn tcard-btn-book" data-book-open data-book-area="${esc(area)}" data-book-treatment="${esc(s.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>Reservar turno</button>
-        ${detailBtnHtml(area, i, s, false)}
-      </div>
-    </article>`).join('');
+      <div class="tcard-actions">${bookBtn}</div>
+    </article>`;
+  }).join('');
 }
 renderCards('grid-odontologia', 'odontologia');
 renderCards('grid-armonizacion', 'armonizacion');
@@ -691,6 +741,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (isTreatLightboxOpen()) { closeTreatLightbox(); return; }
   if (isTreatModalOpen()) { closeTreatDetail(); return; }
+  const flipped = document.querySelector('[data-card-flip].flipped');
+  if (flipped) { flipTreatCard(flipped, false); return; }
   closeTurnosSheet();
   document.querySelectorAll('.area-flip.flipped').forEach((w) => setFlipped(w, false));
 });
@@ -757,22 +809,11 @@ function openTreatDetail(area, idx) {
   const desc = String(s.desc || '').trim();
   treatModalDesc.textContent = desc;
   treatModalDesc.hidden = !desc;
-  const det = String(s.details || '').trim();
-  treatModalDetails.innerHTML = det
-    ? det.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${mdLite(p).replace(/\r?\n/g, '<br>')}</p>`).join('')
-    : '';
+  treatModalDetails.innerHTML = detailsHtml(s.details);
   treatModalBookBtn.dataset.bookArea = area;
   treatModalBookBtn.dataset.bookTreatment = s.name;
   treatModalGallery.innerHTML = '';
-  if (s.id && SUPABASE_CFG.url && SUPABASE_CFG.anonKey) {
-    treatModalGallery.innerHTML = '<p class="treat-gallery-loading">Cargando fotos…</p>';
-    fetch(`${SUPABASE_CFG.url}/rest/v1/treatment_assets?treatment_id=eq.${encodeURIComponent(s.id)}&select=id,name,mime,data&order=created_at.asc`, {
-      headers: { apikey: SUPABASE_CFG.anonKey, Authorization: 'Bearer ' + SUPABASE_CFG.anonKey },
-    }).then((r) => (r.ok ? r.json() : [])).then((rows) => {
-      const list = Array.isArray(rows) ? rows : [];
-      treatModalGallery.innerHTML = list.map((a) => `<button type="button" class="treat-thumb" aria-label="Ampliar foto"><img src="${esc(tassetDataUrl(a))}" alt="${esc(a.name || 'Foto del tratamiento')}" loading="lazy"></button>`).join('');
-    }).catch(() => { treatModalGallery.innerHTML = ''; });
-  }
+  if (s.id && SUPABASE_CFG.url && SUPABASE_CFG.anonKey) fillTreatGallery(treatModalGallery, s.id);
   treatModal.hidden = false;
   treatModal.setAttribute('aria-hidden', 'false');
   requestAnimationFrame(() => requestAnimationFrame(() => treatModal.classList.add('open')));
@@ -802,4 +843,53 @@ document.addEventListener('click', (e) => {
   if (closer) { closeTreatDetail(); return; }
   const thumb = e.target.closest('.treat-thumb');
   if (thumb) { const img = thumb.querySelector('img'); if (img) openTreatLightbox(img.getAttribute('src'), img.getAttribute('alt')); return; }
+});
+
+/* ---------- Tarjetas de tratamiento en el sitio: vuelta 3D ---------- */
+function flipTreatCard(card, expanded) {
+  if (!card) return;
+  const inner = card.querySelector('.tcard-flip-inner');
+  const front = card.querySelector('.tcard-face-front');
+  const back = card.querySelector('.tcard-face-back');
+  if (!inner || !front || !back) return;
+  const willOpen = (expanded === undefined) ? !card.classList.contains('flipped') : expanded;
+  const startH = inner.offsetHeight;
+  card.classList.toggle('flipped', willOpen);
+  card.querySelectorAll('[data-flip-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(willOpen)));
+  front.setAttribute('aria-hidden', String(willOpen));
+  back.setAttribute('aria-hidden', String(!willOpen));
+  front.querySelectorAll('button').forEach((b) => { b.tabIndex = willOpen ? -1 : 0; });
+  back.querySelectorAll('button').forEach((b) => { b.tabIndex = willOpen ? 0 : -1; });
+  if (willOpen) {
+    inner.style.height = startH + 'px';
+    /* fotos perezosas: se piden recién al dar vuelta la tarjeta */
+    const gal = back.querySelector('.tcard-back-gallery');
+    const refit = () => {
+      if (!card.classList.contains('flipped')) return;
+      const target = Math.min(470, Math.max(back.scrollHeight, inner.offsetHeight));
+      inner.style.height = target + 'px';
+    };
+    if (gal && !gal.dataset.loaded) { gal.dataset.loaded = '1'; fillTreatGallery(gal, gal.dataset.galleryId, () => setTimeout(refit, 150)); }
+    else setTimeout(refit, 120);
+    /* crecer la altura hasta el contenido del reverso (con tope e scroll interno) */
+    requestAnimationFrame(() => {
+      const target = Math.min(470, Math.max(back.scrollHeight, startH));
+      inner.style.height = target + 'px';
+    });
+    back.querySelector('.tcard-back-return')?.focus({ preventScroll: true });
+  } else {
+    inner.style.height = startH + 'px';
+    requestAnimationFrame(() => { inner.style.height = front.scrollHeight + 'px'; });
+    front.querySelector('.tcard-flip-zone')?.focus({ preventScroll: true });
+    setTimeout(() => { if (!card.classList.contains('flipped')) inner.style.height = ''; }, 480);
+  }
+}
+function closeTreatCardFlips() {
+  document.querySelectorAll('[data-card-flip].flipped').forEach((c) => flipTreatCard(c, false));
+}
+document.addEventListener('click', (e) => {
+  const tog = e.target.closest('[data-flip-toggle]');
+  if (!tog) return;
+  const card = tog.closest('[data-card-flip]');
+  if (card) flipTreatCard(card);
 });

@@ -265,6 +265,82 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
   60% { transform: rotate(8deg); }
 }
 
+/* ---------- Tarjetas de tratamiento volteables (sitio) ---------- */
+.tcard-flip {
+  padding: 0; perspective: 1300px; -webkit-perspective: 1300px;
+  overflow: hidden; position: relative; z-index: 1;
+}
+.tcard-flip.flipped { transform: none; z-index: 5; box-shadow: var(--shadow-md); }
+.tcard-flip-inner {
+  position: relative; height: 100%;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.4,.1,.25,1), height .4s ease;
+}
+.tcard-flip.flipped .tcard-flip-inner { transform: rotateY(180deg); }
+.tcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tcard-face-front { display: flex; flex-direction: column; padding: 1.35rem 1.3rem 1.2rem; height: 100%; }
+.tcard-face-back {
+  position: absolute; top: 0; left: 0; right: 0; height: 100%;
+  overflow-y: auto; overscroll-behavior: contain;
+  transform: rotateY(180deg); display: flex; flex-direction: column;
+  padding: .85rem .95rem .8rem; gap: .35rem; scrollbar-width: thin;
+}
+
+/* cara frontal: botón grande que gira la tarjeta */
+.tcard-flip-zone {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  background: none; border: none; padding: 0; margin: 0; cursor: pointer;
+  font-family: var(--font-body); border-radius: 12px;
+}
+.tcard-flip-zone .tcard-icon { margin-bottom: .8rem; }
+.tcard-title {
+  font-family: var(--font-display); font-size: 1.06rem; font-weight: 600;
+  color: var(--vino); line-height: 1.3; margin-bottom: .35rem;
+}
+.tcard-text { font-size: .8rem; color: var(--texto-suave); line-height: 1.5; margin-bottom: .6rem; }
+.treatments-alt .tcard-title { color: #fdf3ec; }
+.treatments-alt .tcard-text { color: rgba(253,243,236,.72); }
+.tcard-flip-hint {
+  display: inline-flex; align-items: center; gap: .3rem; margin-top: auto;
+  font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--dorado); transition: gap .22s ease;
+}
+.tcard-flip-zone:hover .tcard-flip-hint { gap: .55rem; }
+.treatments-alt .tcard-flip-hint { color: var(--dorado-suave); }
+.tcard-flip-zone:focus-visible { outline: 2px solid var(--dorado); outline-offset: 4px; }
+
+/* cara trasera: toda la información */
+.tcard-back-return {
+  display: inline-flex; align-items: center; gap: .3rem; align-self: flex-start;
+  background: rgba(94,18,36,.08); color: var(--bordo); border: none; border-radius: 999px;
+  padding: .34rem .75rem .34rem .6rem; font-size: .66rem; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; cursor: pointer; font-family: var(--font-body);
+  transition: filter .2s ease, transform .2s ease;
+}
+.tcard-back-return:hover { filter: brightness(.96); transform: translateX(-2px); }
+.treatments-alt .tcard-back-return { background: rgba(228,200,122,.18); color: var(--dorado-suave); }
+.tcard-back-return:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+.tcard-back-title {
+  font-family: var(--font-display); font-size: 1.02rem; font-weight: 600;
+  color: var(--vino); line-height: 1.25;
+}
+.treatments-alt .tcard-back-title { color: #fdf3ec; }
+.tcard-back-details { font-size: .78rem; line-height: 1.52; color: var(--texto); }
+.tcard-back-details p { margin: 0 0 .55em; }
+.tcard-back-details u { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2.5px; }
+.tcard-back-details strong { color: var(--vino); font-weight: 700; }
+.treatments-alt .tcard-back-details { color: rgba(253,243,236,.88); }
+.treatments-alt .tcard-back-details strong { color: var(--dorado-suave); }
+.treat-gallery.tcard-back-gallery {
+  grid-template-columns: repeat(auto-fill, 96px); justify-content: start;
+  gap: .35rem; margin: .1rem 0 0;
+}
+.tcard-back-foot { margin-top: auto; padding-top: .35rem; }
+@media (prefers-reduced-motion: reduce) {
+  .tcard-flip-inner { transition: none; }
+  .tcard-flip-zone:hover .tcard-flip-hint { transition: none; }
+}
+
 /* ---------- Turnero ---------- */
 .booking { padding: 5rem 0; background: var(--crema); position: relative; }
 .booking-wrap { display: grid; grid-template-columns: 1.25fr .75fr; gap: 1.6rem; align-items: start; }
@@ -1095,15 +1171,6 @@ body.splash-on { overflow: hidden; }
    TRATAMIENTO · "Más detalle" (texto detallado + fotos)
    ============================================================ */
 body.modal-open { overflow: hidden; }
-
-/* botón "más detalle" en tarjetas desktop */
-.tcard-btn-more {
-  flex: 0 0 auto; background: transparent; color: var(--bordo);
-  border: 1.5px solid rgba(94,18,36,.35); gap: .2rem; padding: .5rem .6rem; font-size: .72rem;
-}
-.tcard-btn-more:hover { border-color: var(--bordo); }
-.treatments-alt .tcard-btn-more { color: var(--dorado-suave); border-color: rgba(228,200,122,.45); }
-.treatments-alt .tcard-btn-more:hover { border-color: var(--dorado-suave); filter: none; }
 
 /* botón en mini tarjetas (celular, volteadas) */
 .mini-card-more {

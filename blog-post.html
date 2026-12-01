@@ -75,6 +75,9 @@ document.querySelectorAll('.wa-link[data-wa-text]').forEach((a) => { a.href = 'h
 
 const CFG = window.PABLA_SUPABASE || {};
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mdLite = (s) => esc(s)
+  .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/__([\s\S]+?)__/g, '<u>$1</u>');
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(window.location.search);
 const postId = params.get('id');
@@ -91,7 +94,7 @@ function fail() {
 }
 function paraHtml(text) {
   return String(text || '').split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean)
-    .map((p) => `<p>${esc(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
+    .map((p) => `<p>${mdLite(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
 }
 
 async function load() {

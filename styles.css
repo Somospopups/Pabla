@@ -49,8 +49,9 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 
 /* ---------- Botones ---------- */
 .btn {
-  display: inline-flex; align-items: center; gap: .55rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
   font-family: var(--font-body); font-weight: 600; letter-spacing: .02em;
+  font-size: .94rem; padding: .78rem 1.55rem; line-height: 1.1;
   border: none; border-radius: 999px; cursor: pointer; text-decoration: none;
   transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
   white-space: nowrap;
@@ -492,6 +493,8 @@ textarea { resize: vertical; }
   .booking-wrap { grid-template-columns: 1fr; }
   .booking-aside { position: static; }
   .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .about-grid > * { min-width: 0; }
+  .about-copy .btn-ig { white-space: normal; text-align: center; line-height: 1.35; }
   .about-visual img { aspect-ratio: 4/3.4; }
   .footer-grid { grid-template-columns: 1fr; gap: 1.6rem; }
   .form-row { grid-template-columns: 1fr; }
@@ -1140,6 +1143,8 @@ body.modal-open { overflow: hidden; }
 .treat-details { font-size: .92rem; color: var(--texto); line-height: 1.62; }
 .treat-details:empty { display: none; }
 .treat-details p { margin: 0 0 .65em; }
+.treat-details u, .treat-desc u { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2.5px; }
+.treat-details strong, .treat-desc strong { color: var(--vino); font-weight: 700; }
 .treat-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .55rem; margin-top: .7rem; }
 .treat-gallery:empty { display: none; }
 .treat-gallery-loading { font-size: .8rem; color: var(--texto-suave); margin: .4rem 0 0; }

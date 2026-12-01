@@ -7,6 +7,9 @@ let WA_NUMBER = '5493512166540';
 let IG_URL = 'https://www.instagram.com/od.pablabonaudi';
 let WA_DISPLAY = '351 216 6540';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mdLite = (s) => esc(s)
+  .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/__([\s\S]+?)__/g, '<u>$1</u>');
 
 /* ---------- Iconos SVG (trazo) ---------- */
 const ICONS = {
@@ -756,7 +759,7 @@ function openTreatDetail(area, idx) {
   treatModalDesc.hidden = !desc;
   const det = String(s.details || '').trim();
   treatModalDetails.innerHTML = det
-    ? det.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\r?\n/g, '<br>')}</p>`).join('')
+    ? det.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${mdLite(p).replace(/\r?\n/g, '<br>')}</p>`).join('')
     : '';
   treatModalBookBtn.dataset.bookArea = area;
   treatModalBookBtn.dataset.bookTreatment = s.name;

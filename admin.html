@@ -703,6 +703,10 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 .adm-photo-img{display:block;width:118px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--nude)}
 .adm-photo-del{border:1.5px solid #ecC7bd;background:#fdecea;color:var(--rojo);border-radius:10px;padding:.3rem .2rem;font-size:.7rem;font-weight:700;cursor:pointer;font-family:var(--font-body);display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
 .adm-photo-del:hover{background:#f9d8d3;border-color:#d9a193}
+.md-toolbar{display:flex;gap:.3rem;align-items:center;margin:.25rem 0 .3rem;flex-wrap:wrap}
+.md-btn{width:32px;height:30px;border:1.5px solid var(--nude-2);background:var(--blanco);border-radius:8px;cursor:pointer;font-size:.82rem;color:var(--vino);display:inline-grid;place-items:center;padding:0}
+.md-btn:hover{background:var(--bordo-soft);border-color:var(--bordo-3)}
+.md-toolbar .md-note{font-size:.68rem;color:var(--texto-suave)}
 .thumb-btn{width:26px;height:26px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--texto-suave);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .thumb-btn:hover{background:var(--white);color:var(--bordo)}
 .thumb-cap{margin-top:.35rem;display:flex;align-items:center;gap:.35rem;justify-content:center;font-size:.68rem}
@@ -1695,7 +1699,12 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
         </div>
         <div class="field"><label class="f" for="tarjName">Nombre de la tarjeta *</label><input class="input" id="tarjName" required maxlength="90" placeholder="Ej.: Blanqueamiento dental" /></div>
         <div class="field"><label class="f" for="tarjDescr">Descripción corta</label><textarea class="input" id="tarjDescr" rows="2" maxlength="160" placeholder="Una línea que explica el tratamiento…"></textarea></div>
-        <div class="field"><label class="f" for="tarjDetails">Texto detallado <span class="muted">(opcional)</span></label><textarea class="input" id="tarjDetails" rows="5" maxlength="3000" placeholder="Explicá el tratamiento en detalle: en qué consiste, para quién es, duración, cuidados, resultados… La web lo muestra al tocar “Más detalle”."></textarea><p class="hint" id="tarjDetailsHint" hidden>Falta el paso único de la base (ver aviso amarillo); hasta entonces el texto detallado no se guarda.</p></div>
+        <div class="field"><label class="f" for="tarjDetails">Texto detallado <span class="muted">(opcional)</span></label><div class="md-toolbar" data-md-for="tarjDetails" role="group" aria-label="Formato del texto">
+  <button type="button" class="md-btn" data-md="**" title="Negrita"><b>B</b></button>
+  <button type="button" class="md-btn" data-md="__" title="Subrayado"><u>U</u></button>
+  <span class="md-note">Opcional: <code>**negrita**</code> · <code>__subrayado__</code></span>
+</div>
+<textarea class="input" id="tarjDetails" rows="5" maxlength="3000" placeholder="Explicá el tratamiento en detalle: en qué consiste, para quién es, duración, cuidados, resultados… La web lo muestra al tocar “Más detalle”."></textarea><p class="hint" id="tarjDetailsHint" hidden>Falta el paso único de la base (ver aviso amarillo); hasta entonces el texto detallado no se guarda.</p></div>
         <div class="field" id="tarjPhotosBlock">
           <label class="f">Fotos del tratamiento <span class="muted">(opcional)</span></label>
           <div id="tarjPhotosGrid"></div>
@@ -1730,7 +1739,12 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
           <div class="field"><label class="f" for="blogReadMin">Lectura (minutos)</label><input class="input" id="blogReadMin" type="number" min="1" max="45" step="1" value="5" /></div>
         </div>
         <div class="field"><label class="f" for="blogExcerpt">Extracto <span class="muted">(para la tarjeta del listado)</span></label><textarea class="input" id="blogExcerpt" rows="2" maxlength="220" placeholder="Una o dos líneas que inviten a leer…"></textarea></div>
-        <div class="field"><label class="f" for="blogBody">Texto del artículo * <span class="muted">(párrafos separados con una línea en blanco)</span></label><textarea class="input" id="blogBody" rows="9" maxlength="20000" required placeholder="Escribí el artículo acá…"></textarea></div>
+        <div class="field"><label class="f" for="blogBody">Texto del artículo * <span class="muted">(párrafos separados con una línea en blanco)</span></label><div class="md-toolbar" data-md-for="blogBody" role="group" aria-label="Formato del texto">
+  <button type="button" class="md-btn" data-md="**" title="Negrita"><b>B</b></button>
+  <button type="button" class="md-btn" data-md="__" title="Subrayado"><u>U</u></button>
+  <span class="md-note">Opcional: <code>**negrita**</code> · <code>__subrayado__</code></span>
+</div>
+<textarea class="input" id="blogBody" rows="9" maxlength="20000" required placeholder="Escribí el artículo acá…"></textarea></div>
 
         <div class="field"><label class="f">Portada <span class="muted">(opcional, se achica sola)</span></label>
           <div id="blogCoverPreview" class="blog-cover-preview" hidden><img id="blogCoverImg" alt="Portada del artículo" /><button type="button" class="thumb-btn" id="blogCoverRemoveBtn" title="Quitar portada" aria-label="Quitar portada">🗑</button></div>
@@ -2142,6 +2156,21 @@ $('#confirmOkBtn').addEventListener('click', () => closeConfirm(true));
 /* ---------- modales genéricos ---------- */
 function openModal(sel) { $(sel).classList.add('open'); }
 function closeModals() { $$('.modal.open').forEach((m) => m.classList.remove('open')); }
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.md-btn'); if (!btn) return;
+  const ta = document.getElementById(btn.closest('.md-toolbar')?.dataset.mdFor || ''); if (!ta) return;
+  const mk = btn.dataset.md;
+  const s0 = ta.selectionStart, t0 = ta.selectionEnd, v = ta.value;
+  const sel = v.slice(s0, t0);
+  if (sel) {
+    ta.setRangeText(mk + sel + mk, s0, t0, 'end');
+  } else {
+    ta.setRangeText(mk + mk, s0, t0, 'end');
+    ta.setSelectionRange(s0 + mk.length, s0 + mk.length);
+  }
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+});
 document.addEventListener('click', (e) => {
   const closer = e.target.closest('[data-close-modal]');
   if (closer) { const modal = closer.closest('.modal'); if (modal) modal.classList.remove('open'); return; }

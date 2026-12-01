@@ -699,6 +699,10 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
 .thumb{position:relative;width:112px}
 .thumb-img{display:block;width:112px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--nude);cursor:pointer}
 .thumb-actions{position:absolute;top:.35rem;right:.35rem;display:flex;gap:.3rem}
+.adm-photo-item{display:flex;flex-direction:column;gap:.3rem;width:118px;margin:0}
+.adm-photo-img{display:block;width:118px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--nude)}
+.adm-photo-del{border:1.5px solid #ecC7bd;background:#fdecea;color:var(--rojo);border-radius:10px;padding:.3rem .2rem;font-size:.7rem;font-weight:700;cursor:pointer;font-family:var(--font-body);display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
+.adm-photo-del:hover{background:#f9d8d3;border-color:#d9a193}
 .thumb-btn{width:26px;height:26px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--texto-suave);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .thumb-btn:hover{background:var(--white);color:var(--bordo)}
 .thumb-cap{margin-top:.35rem;display:flex;align-items:center;gap:.35rem;justify-content:center;font-size:.68rem}
@@ -6236,9 +6240,9 @@ async function tassetReload(treatmentId) {
 function tassetGridHtml(list) {
   if (!list.length) return '<p class="hint" style="margin:.3rem 0 0">Todavía no hay fotos. Subí la primera 📷</p>';
   return `<div class="thumbs">${list.map((a) => `
-    <figure class="thumb">
-      <img class="thumb-img" src="${tassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
-      <div class="thumb-actions"><button class="thumb-btn" data-tphoto-del="${esc(a.id)}" title="Eliminar foto" aria-label="Eliminar foto">🗑</button></div>
+    <figure class="adm-photo-item">
+      <img class="adm-photo-img" src="${tassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
+      <button class="adm-photo-del" data-tphoto-del="${esc(a.id)}" type="button" title="Eliminar esta foto de la tarjeta">🗑 Eliminar</button>
     </figure>`).join('')}</div>`;
 }
 async function renderTarjPhotos(treatmentId) {
@@ -6499,9 +6503,9 @@ async function bassetReload(postId) {
 function bassetGridHtml(list) {
   if (!list.length) return '<p class="hint" style="margin:.3rem 0 0">Todavía no hay fotos. Subí la primera 📷</p>';
   return `<div class="thumbs">${list.map((a) => `
-    <figure class="thumb">
-      <img class="thumb-img" src="${bassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
-      <div class="thumb-actions"><button class="thumb-btn" data-bphoto-del="${esc(a.id)}" title="Eliminar foto" aria-label="Eliminar foto">🗑</button></div>
+    <figure class="adm-photo-item">
+      <img class="adm-photo-img" src="${bassetDataUrl(a)}" alt="${esc(a.name)}" loading="lazy">
+      <button class="adm-photo-del" data-bphoto-del="${esc(a.id)}" type="button" title="Eliminar esta foto del artículo">🗑 Eliminar</button>
     </figure>`).join('')}</div>`;
 }
 async function renderBlogPhotos(postId) {

@@ -207,6 +207,22 @@ tbody tr:hover{background:var(--nude)}
 .bar-fill{height:100%;border-radius:6px;background:var(--bordo)}
 .bar-fill.gasto{background:var(--dorado)}
 .bar-fill.ig{background:var(--verde)}
+/* Estadísticas · pacientes nuevos */
+.stats-toggle{display:flex;gap:.3rem;background:var(--nude);padding:.25rem;border-radius:999px}
+.stats-toggle-btn{border:0;background:transparent;border-radius:999px;padding:.32rem .8rem;font-family:var(--font-body);font-size:.8rem;font-weight:600;color:var(--texto-suave);cursor:pointer}
+.stats-toggle-btn.active{background:var(--vino);color:#fdf3ec}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.8rem}
+.stats-chip{background:var(--crema);border:1px solid var(--nude-2);border-radius:14px;padding:.5rem .65rem}
+.stats-chip small{display:block;font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave);font-weight:700}
+.stats-chip strong{font-family:var(--font-display);font-size:1.35rem;color:var(--vino);line-height:1.35}
+.stats-chip.gold strong{color:#8a6a1f}
+.stats-chart-wrap{width:100%;overflow:hidden}
+.stats-chart-wrap svg{width:100%;height:auto;display:block}
+.stats-legend{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-top:.55rem;font-size:.76rem;color:var(--texto-suave)}
+.stats-legend-item{display:inline-flex;align-items:center;gap:.35rem}
+.stats-legend-item i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.stats-demo-toggle{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;user-select:none}
+@media (max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 .mono{font-variant-numeric:tabular-nums}
 
 /* ---------- Modales ---------- */
@@ -836,6 +852,25 @@ body.print-historia .side,body.print-historia .topbar,body.print-historia .page:
         <button class="btn btn-bordo" id="resumenNewTurno" type="button">+ Nuevo turno</button>
       </div>
       <div class="cards" id="statCards"></div>
+      <div class="panel" id="statsPanel">
+        <div class="panel-head">
+          <h2>📈 Pacientes nuevos</h2>
+          <div class="stats-toggle" aria-label="Agrupar la curva">
+            <button class="stats-toggle-btn active" data-stats-range="month" type="button">Por mes</button>
+            <button class="stats-toggle-btn" data-stats-range="year" type="button">Por año</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="stats-grid" id="statsCards"></div>
+          <div class="stats-chart-wrap" id="statsChartWrap"></div>
+          <div class="stats-legend">
+            <span class="stats-legend-item"><i style="background:var(--bordo)"></i>Altas en el panel</span>
+            <span class="stats-legend-item"><i style="background:var(--dorado)"></i>Primeras historias clínicas</span>
+            <label class="stats-demo-toggle"><input type="checkbox" id="statsIncludeDemo"> Incluir PACIENTE MODELO (muestra)</label>
+          </div>
+          <p class="hint" id="statsHint" style="margin-bottom:0"></p>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-head"><h2>Accesos rápidos</h2><button class="btn btn-line btn-sm" data-goto="accesos" type="button">Ver todos →</button></div>
         <div class="panel-body"><div class="access-grid" id="quickAccessGrid"></div></div>
@@ -2057,6 +2092,7 @@ async function fetchAll() {
     } catch (e) { console.error(e); toast('No se pudieron precargar las tarjetas.'); }
   }
   try { await fetchAranceles(); } catch (e) { console.error('aranceles', e); arancelesAvailable = false; }
+  try { await fetchClinicalStats(); } catch (e) { console.error('stats', e); clinicalStats = { ok: false, rows: [] }; }
   if (accessesAvailable && !store.accesses.length) {
     try {
       store.accesses = (await cloudInsertMany('accesses', DEFAULT_ACCESSES.map((a) => ({ ...a, active: true, createdAt: new Date().toISOString() })))).sort(byAccessSort);
@@ -2466,6 +2502,127 @@ function renderResumen() {
     <div class="stat"><small>Ingresos del mes</small><strong>${fmtCents(balance.ing)}</strong></div>
     <div class="stat"><small>Gastos del mes</small><strong>${fmtCents(balance.gas)}</strong></div>
     <div class="stat ${balance.neto >= 0 ? 'ok' : 'bad'}"><small>Resultado del mes</small><strong>${fmtCents(balance.neto)}</strong></div>`;
+}
+
+/* ============================================================
+   Estadísticas · pacientes nuevos (altas en el panel vs primeras historias clínicas) · curvas
+   ============================================================ */
+const STATS_MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const STATS_DEMO_NAME = 'PACIENTE MODELO';
+let clinicalStats = { ok: false, rows: [] };
+let statsRange = 'month';
+let statsIncludeDemo = false;
+
+async function fetchClinicalStats() {
+  try {
+    const res = await sbFetch('/rest/v1/clinical_records?select=patient_id,area,created_at');
+    if (!res.ok) { clinicalStats = { ok: false, rows: [] }; return; }
+    const rows = await res.json();
+    clinicalStats = { ok: Array.isArray(rows), rows: Array.isArray(rows) ? rows : [] };
+  } catch (e) { clinicalStats = { ok: false, rows: [] }; }
+}
+function statsVisiblePatients() {
+  return (store.patients || []).filter((p) => {
+    if (statsIncludeDemo) return true;
+    return String(p.nombre || '').trim().toUpperCase() !== STATS_DEMO_NAME;
+  });
+}
+function statsFirstHcDates() {
+  const byId = {};
+  for (const p of statsVisiblePatients()) byId[p.id] = true;
+  const first = {};
+  for (const r of (clinicalStats.rows || [])) {
+    if (!r || !r.patient_id || !r.created_at) continue;
+    if (!byId[r.patient_id]) continue;
+    const t = new Date(r.created_at).getTime();
+    if (Number.isNaN(t)) continue;
+    if (first[r.patient_id] == null || t < first[r.patient_id]) first[r.patient_id] = t;
+  }
+  return Object.values(first).map((t) => new Date(t));
+}
+function statsDates() {
+  const altas = statsVisiblePatients().map((p) => new Date(p.createdAt)).filter((d) => !Number.isNaN(d.getTime()));
+  const hcs = clinicalStats.ok ? statsFirstHcDates() : [];
+  return { altas, hcs };
+}
+function statsBuckets() {
+  const { altas, hcs } = statsDates();
+  const now = new Date();
+  if (statsRange === 'year') {
+    let minY = now.getFullYear();
+    for (const d of altas.concat(hcs)) minY = Math.min(minY, d.getFullYear());
+    const arr = [];
+    for (let y = minY; y <= now.getFullYear(); y++) {
+      arr.push({ label: String(y),
+        altas: altas.filter((d) => d.getFullYear() === y).length,
+        hc: hcs.filter((d) => d.getFullYear() === y).length });
+    }
+    return arr;
+  }
+  const arr = [];
+  for (let k = 11; k >= 0; k--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+    const y = d.getFullYear(), m = d.getMonth();
+    arr.push({ label: STATS_MESES[m] + ((m === 0 || k === 11) ? ' ’' + String(y).slice(2) : ''),
+      altas: altas.filter((x) => x.getFullYear() === y && x.getMonth() === m).length,
+      hc: hcs.filter((x) => x.getFullYear() === y && x.getMonth() === m).length });
+  }
+  return arr;
+}
+function statsChartSVG(buckets) {
+  const W = 720, H = 210, padL = 30, padR = 10, padT = 14, padB = 30;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const rawMax = Math.max(1, ...buckets.map((b) => Math.max(b.altas, b.hc)));
+  const max = Math.max(4, Math.ceil(rawMax / 4) * 4);
+  const n = buckets.length;
+  const x = (i) => padL + (n === 1 ? iw / 2 : (i * iw) / (n - 1));
+  const y = (v) => padT + ih - (v / max) * ih;
+  let grid = '';
+  for (let g = 0; g <= 4; g++) {
+    const v = Math.round((max / 4) * g);
+    grid += `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" stroke="#e9d9cf" stroke-width="1"/>` +
+            `<text x="${padL - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#83626d" font-family="Jost,sans-serif">${v}</text>`;
+  }
+  const line = (key, color) => {
+    const pts = buckets.map((b, i) => [x(i), y(b[key])]);
+    const d = pts.map(([px, py], i) => (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1)).join(' ');
+    const dots = pts.map(([px, py]) => `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.1" fill="${color}"/>`).join('');
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  };
+  const labels = buckets.map((b, i) => `<text x="${x(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#83626d" font-family="Jost,sans-serif">${esc(b.label)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curva de pacientes nuevos">${grid}${line('altas', '#5e1224')}${line('hc', '#c9a24b')}${labels}</svg>`;
+}
+function renderStats() {
+  const panel = $('#statsPanel'); if (!panel || !store) return;
+  $$('#statsPanel [data-stats-range]').forEach((b) => b.classList.toggle('active', b.dataset.statsRange === statsRange));
+  const { altas, hcs } = statsDates();
+  const now = new Date();
+  const inMonth = (d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  const inYear = (d) => d.getFullYear() === now.getFullYear();
+  const aMes = altas.filter(inMonth).length, aAnio = altas.filter(inYear).length;
+  const hMes = hcs.filter(inMonth).length, hAnio = hcs.filter(inYear).length;
+  $('#statsCards').innerHTML = `
+    <div class="stats-chip"><small>Altas este mes</small><strong>${aMes}</strong></div>
+    <div class="stats-chip"><small>Altas este año</small><strong>${aAnio}</strong></div>
+    <div class="stats-chip gold"><small>Primeras HC este mes</small><strong>${hMes}</strong></div>
+    <div class="stats-chip gold"><small>Primeras HC este año</small><strong>${hAnio}</strong></div>`;
+  const buckets = statsBuckets();
+  $('#statsChartWrap').innerHTML = statsChartSVG(buckets);
+  const allZero = buckets.every((b) => b.altas === 0 && b.hc === 0);
+  let hint = 'La curva dorada cuenta la primera historia clínica de cada paciente (por su fecha de creación). El gráfico muestra desde que cargás en el panel; los papeles de antes no tienen fecha para el sistema.';
+  if (!clinicalStats.ok) hint = 'La nube no expone las historias clínicas todavía (falta crear/cargar clinical_records o no hay conexión): solo se grafica la curva de altas en el panel.';
+  else if (allZero) hint = 'Todavía no hay datos para graficar: cargá tu primer paciente en Pacientes y guardá su historia clínica.';
+  $('#statsHint').textContent = hint;
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#statsPanel [data-stats-range]');
+  if (btn) { statsRange = btn.dataset.statsRange; renderStats(); }
+});
+$('#statsIncludeDemo').addEventListener('change', (e) => { statsIncludeDemo = e.target.checked; renderStats(); });
+if (typeof renderResumen === 'function' && !renderResumen.__statsWired) {
+  const __origRenderResumen = renderResumen;
+  renderResumen = function () { __origRenderResumen(); if (typeof renderStats === 'function') renderStats(); };
+  renderResumen.__statsWired = true;
 }
 </script>
 <script>

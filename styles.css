@@ -589,6 +589,7 @@ textarea { resize: vertical; }
 .gift-copy p { color: rgba(253,243,236,.78); font-size: .92rem; max-width: 52ch; }
 .gift-card .btn { flex-shrink: 0; }
 
+.final-duo[hidden] { display: none; }
 .final-duo {
   display: flex; align-items: stretch; max-width: 880px; margin: 0 auto 2.6rem;
   background: rgba(0,0,0,.22); border: 1px solid rgba(228,200,122,.32);

@@ -197,7 +197,7 @@ refreshCardsFromCloud();
 async function refreshSiteSettings() {
   if (!SUPABASE_CFG.url || !SUPABASE_CFG.anonKey) return;
   try {
-    const attempts = ['whatsapp,whatsapp_display,instagram,maps_url', 'whatsapp,whatsapp_display,instagram'];
+    const attempts = ['whatsapp,whatsapp_display,instagram,maps_url,maps_enabled', 'whatsapp,whatsapp_display,instagram,maps_url', 'whatsapp,whatsapp_display,instagram'];
     let res = null;
     for (const cols of attempts) {
       const ctrl = new AbortController();
@@ -220,6 +220,9 @@ async function refreshSiteSettings() {
     const rawMaps = String(cfg.maps_url || '').trim();
     if (/^https?:\/\//i.test(rawMaps)) MAPS_URL = rawMaps;
     document.querySelectorAll('.maps-link').forEach((el) => { el.setAttribute('href', MAPS_URL); });
+    /* el interruptor del panel: solo se muestra el bloque si Pabla lo activó */
+    const mapsOn = cfg.maps_enabled === true;
+    document.querySelectorAll('.final-duo').forEach((el) => { el.hidden = !mapsOn; });
     applyWaLinks();
     document.querySelectorAll('.wa-number').forEach((el) => { el.textContent = WA_DISPLAY; });
     document.querySelectorAll('.tel-link').forEach((el) => { el.setAttribute('href', 'tel:+' + WA_NUMBER); });

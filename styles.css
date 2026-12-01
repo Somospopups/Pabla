@@ -288,6 +288,7 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 
 /* cara frontal: botón grande que gira la tarjeta */
 .tcard-flip-zone {
+  position: relative;
   flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
   background: none; border: none; padding: 0; margin: 0; cursor: pointer;
   font-family: var(--font-body); border-radius: 12px;
@@ -300,13 +301,30 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 .tcard-text { font-size: .8rem; color: var(--texto-suave); line-height: 1.5; margin-bottom: .6rem; }
 .treatments-alt .tcard-title { color: #fdf3ec; }
 .treatments-alt .tcard-text { color: rgba(253,243,236,.72); }
-.tcard-flip-hint {
-  display: inline-flex; align-items: center; gap: .3rem; margin-top: auto;
-  font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--dorado); transition: gap .22s ease;
+.tcard-flip-icon {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--bordo); background: rgba(94,18,36,.08);
+  border: 1.5px solid rgba(94,18,36,.16);
+  transition: transform .45s cubic-bezier(.35,.9,.3,1.15), background .25s ease;
 }
-.tcard-flip-zone:hover .tcard-flip-hint { gap: .55rem; }
-.treatments-alt .tcard-flip-hint { color: var(--dorado-suave); }
+.tcard-flip-icon svg { width: 21px; height: 21px; }
+.treatments-alt .tcard-flip-icon {
+  color: var(--dorado-suave); background: rgba(228,200,122,.14);
+  border-color: rgba(228,200,122,.4);
+}
+.tcard-flip-zone:hover .tcard-flip-icon,
+.tcard-flip-zone:focus-visible .tcard-flip-icon { animation: none; transform: rotate(160deg); background: rgba(94,18,36,.16); }
+.treatments-alt .tcard-flip-zone:hover .tcard-flip-icon,
+.treatments-alt .tcard-flip-zone:focus-visible .tcard-flip-icon { background: rgba(228,200,122,.24); }
+@keyframes flipNudge {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(-40deg) scale(1.06); }
+  94% { transform: rotate(24deg) scale(1.03); }
+  97% { transform: rotate(-8deg); }
+}
+.tcard-face-front .tcard-flip-icon { animation: flipNudge 5.5s ease-in-out 1.2s infinite; }
 .tcard-flip-zone:focus-visible { outline: 2px solid var(--dorado); outline-offset: 4px; }
 
 /* cara trasera: toda la información */
@@ -338,8 +356,7 @@ em { font-family: var(--font-display); font-style: italic; color: var(--bordo-2)
 .tcard-back-foot { margin-top: auto; padding-top: .35rem; }
 @media (prefers-reduced-motion: reduce) {
   .tcard-flip-inner { transition: none; }
-  .tcard-flip-zone:hover .tcard-flip-hint { transition: none; }
-}
+  }
 
 /* ---------- Turnero ---------- */
 .booking { padding: 5rem 0; background: var(--crema); position: relative; }

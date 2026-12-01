@@ -115,7 +115,7 @@ function renderMinis(area) {
 
 /* ---------- Render de tarjetas de tratamientos ---------- */
 const bookSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
-const chevronSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const flipIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 const undoSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
 
 function renderCards(gridId, area) {
@@ -130,10 +130,10 @@ function renderCards(gridId, area) {
       <div class="tcard-flip-inner">
         <div class="tcard-face tcard-face-front">
           <button type="button" class="tcard-flip-zone" data-flip-toggle aria-expanded="false" aria-label="Ver información completa de ${esc(s.name)}">
+            <span class="tcard-flip-icon" aria-hidden="true">${flipIconSvg}</span>
             <span class="tcard-icon" aria-hidden="true">${iconSvg(s.icon)}</span>
             <span class="tcard-title">${esc(s.name)}</span>
             <span class="tcard-text">${esc(s.desc)}</span>
-            <span class="tcard-flip-hint">Tocá para ver toda la info${chevronSvg}</span>
           </button>
           <div class="tcard-actions">${bookBtn}</div>
         </div>

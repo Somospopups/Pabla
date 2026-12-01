@@ -116,34 +116,24 @@ function renderMinis(area) {
 
 /* ---------- Render de tarjetas de tratamientos ---------- */
 const bookSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>';
-const undoSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
 
 function renderCards(gridId, area) {
   renderMinis(area);
   const grid = document.getElementById(gridId);
   if (!grid) return;
+  const chevronSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   grid.innerHTML = SERVICES[area].map((s, i) => {
     const bookBtn = `<button class="tcard-btn tcard-btn-book" data-book-open data-book-area="${esc(area)}" data-book-treatment="${esc(s.name)}">${bookSvg}Reservar turno</button>`;
     if (cardHasDetail(s)) {
       return `
-    <article class="tcard tcard-flip" data-card-flip>
-      <div class="tcard-flip-inner">
-        <div class="tcard-face tcard-face-front">
-          <button type="button" class="tcard-flip-zone" data-flip-toggle aria-expanded="false" aria-label="Ver información completa de ${esc(s.name)}">
-            <span class="tcard-icon" aria-hidden="true">${iconSvg(s.icon)}</span>
-            <span class="tcard-title">${esc(s.name)}</span>
-            <span class="tcard-text">${esc(s.desc)}</span>
-          </button>
-          <div class="tcard-actions">${bookBtn}</div>
-        </div>
-        <div class="tcard-face tcard-face-back" aria-hidden="true">
-          <button type="button" class="tcard-back-return" data-flip-toggle tabindex="-1" aria-label="Volver a la tarjeta">${undoSvg}<span>Volver</span></button>
-          <h3 class="tcard-back-title">${esc(s.name)}</h3>
-          <div class="treat-details tcard-back-details">${detailsHtml(s.details)}</div>
-          <div class="treat-gallery tcard-back-gallery" data-gallery-id="${esc(s.id || '')}" aria-label="Fotos del tratamiento"></div>
-          <div class="tcard-actions tcard-back-foot">${bookBtn}</div>
-        </div>
-      </div>
+    <article class="tcard tcard-openable">
+      <button type="button" class="tcard-open-zone" data-treat-detail="${esc(area)}:${i}" aria-label="Ver información completa de ${esc(s.name)}">
+        <span class="tcard-icon" aria-hidden="true">${iconSvg(s.icon)}</span>
+        <span class="tcard-title">${esc(s.name)}</span>
+        <span class="tcard-text">${esc(s.desc)}</span>
+        <span class="tcard-more-pill">Ver detalle${chevronSvg}</span>
+      </button>
+      <div class="tcard-actions">${bookBtn}</div>
     </article>`;
     }
     return `
@@ -748,8 +738,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (isTreatLightboxOpen()) { closeTreatLightbox(); return; }
   if (isTreatModalOpen()) { closeTreatDetail(); return; }
-  const flipped = document.querySelector('[data-card-flip].flipped');
-  if (flipped) { flipTreatCard(flipped, false); return; }
   closeTurnosSheet();
   document.querySelectorAll('.area-flip.flipped').forEach((w) => setFlipped(w, false));
 });
@@ -783,7 +771,9 @@ const treatModalArea = document.getElementById('treatModalArea');
 const treatModalTitle = document.getElementById('treatModalTitle');
 const treatModalDesc = document.getElementById('treatModalDesc');
 const treatModalDetails = document.getElementById('treatModalDetails');
+const treatModalDetailsLabel = document.getElementById('treatModalDetailsLabel');
 const treatModalGallery = document.getElementById('treatModalGallery');
+const treatModalGalleryLabel = document.getElementById('treatModalGalleryLabel');
 const treatModalBookBtn = document.getElementById('treatModalBookBtn');
 let treatDetailLastFocus = null;
 
@@ -816,11 +806,18 @@ function openTreatDetail(area, idx) {
   const desc = String(s.desc || '').trim();
   treatModalDesc.textContent = desc;
   treatModalDesc.hidden = !desc;
+  const rawDetails = String(s.details || '').trim();
   treatModalDetails.innerHTML = detailsHtml(s.details);
+  treatModalDetailsLabel.hidden = !rawDetails;
   treatModalBookBtn.dataset.bookArea = area;
   treatModalBookBtn.dataset.bookTreatment = s.name;
   treatModalGallery.innerHTML = '';
-  if (s.id && SUPABASE_CFG.url && SUPABASE_CFG.anonKey) fillTreatGallery(treatModalGallery, s.id);
+  treatModalGalleryLabel.hidden = true;
+  if (s.id && SUPABASE_CFG.url && SUPABASE_CFG.anonKey) {
+    fillTreatGallery(treatModalGallery, s.id, () => {
+      treatModalGalleryLabel.hidden = treatModalGallery.querySelectorAll('.treat-thumb').length === 0;
+    });
+  }
   treatModal.hidden = false;
   treatModal.setAttribute('aria-hidden', 'false');
   requestAnimationFrame(() => requestAnimationFrame(() => treatModal.classList.add('open')));
@@ -852,51 +849,3 @@ document.addEventListener('click', (e) => {
   if (thumb) { const img = thumb.querySelector('img'); if (img) openTreatLightbox(img.getAttribute('src'), img.getAttribute('alt')); return; }
 });
 
-/* ---------- Tarjetas de tratamiento en el sitio: vuelta 3D ---------- */
-function flipTreatCard(card, expanded) {
-  if (!card) return;
-  const inner = card.querySelector('.tcard-flip-inner');
-  const front = card.querySelector('.tcard-face-front');
-  const back = card.querySelector('.tcard-face-back');
-  if (!inner || !front || !back) return;
-  const willOpen = (expanded === undefined) ? !card.classList.contains('flipped') : expanded;
-  const startH = inner.offsetHeight;
-  card.classList.toggle('flipped', willOpen);
-  card.querySelectorAll('[data-flip-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(willOpen)));
-  front.setAttribute('aria-hidden', String(willOpen));
-  back.setAttribute('aria-hidden', String(!willOpen));
-  front.querySelectorAll('button').forEach((b) => { b.tabIndex = willOpen ? -1 : 0; });
-  back.querySelectorAll('button').forEach((b) => { b.tabIndex = willOpen ? 0 : -1; });
-  if (willOpen) {
-    inner.style.height = startH + 'px';
-    /* fotos perezosas: se piden recién al dar vuelta la tarjeta */
-    const gal = back.querySelector('.tcard-back-gallery');
-    const refit = () => {
-      if (!card.classList.contains('flipped')) return;
-      const target = Math.min(470, Math.max(back.scrollHeight, inner.offsetHeight));
-      inner.style.height = target + 'px';
-    };
-    if (gal && !gal.dataset.loaded) { gal.dataset.loaded = '1'; fillTreatGallery(gal, gal.dataset.galleryId, () => setTimeout(refit, 150)); }
-    else setTimeout(refit, 120);
-    /* crecer la altura hasta el contenido del reverso (con tope e scroll interno) */
-    requestAnimationFrame(() => {
-      const target = Math.min(470, Math.max(back.scrollHeight, startH));
-      inner.style.height = target + 'px';
-    });
-    back.querySelector('.tcard-back-return')?.focus({ preventScroll: true });
-  } else {
-    inner.style.height = startH + 'px';
-    requestAnimationFrame(() => { inner.style.height = front.scrollHeight + 'px'; });
-    front.querySelector('.tcard-flip-zone')?.focus({ preventScroll: true });
-    setTimeout(() => { if (!card.classList.contains('flipped')) inner.style.height = ''; }, 480);
-  }
-}
-function closeTreatCardFlips() {
-  document.querySelectorAll('[data-card-flip].flipped').forEach((c) => flipTreatCard(c, false));
-}
-document.addEventListener('click', (e) => {
-  const tog = e.target.closest('[data-flip-toggle]');
-  if (!tog) return;
-  const card = tog.closest('[data-card-flip]');
-  if (card) flipTreatCard(card);
-});

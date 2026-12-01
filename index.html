@@ -245,22 +245,26 @@
 <div class="treat-modal" id="treatModal" role="dialog" aria-modal="true" aria-labelledby="treatModalTitle" aria-hidden="true" hidden>
   <div class="treat-backdrop" data-treat-close aria-hidden="true"></div>
   <div class="treat-card" role="document">
-    <button class="book-close treat-close" type="button" data-treat-close aria-label="Cerrar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <div class="treat-head">
+    <div class="treat-hero">
+      <button class="treat-close" type="button" data-treat-close aria-label="Cerrar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <div class="tcard-icon treat-icon" id="treatModalIcon" aria-hidden="true"></div>
       <div>
-        <p class="book-eyebrow" id="treatModalArea">Tratamiento</p>
+        <p class="treat-eyebrow" id="treatModalArea">Tratamiento</p>
         <h3 class="treat-title" id="treatModalTitle">Tratamiento</h3>
       </div>
     </div>
-    <p class="treat-desc" id="treatModalDesc"></p>
-    <div class="treat-details" id="treatModalDetails"></div>
-    <div class="treat-gallery" id="treatModalGallery" aria-label="Fotos del tratamiento"></div>
+    <div class="treat-body">
+      <p class="treat-desc" id="treatModalDesc"></p>
+      <p class="treat-label" id="treatModalDetailsLabel" hidden>Detalles del tratamiento</p>
+      <div class="treat-details" id="treatModalDetails"></div>
+      <p class="treat-label" id="treatModalGalleryLabel" hidden>Fotos del procedimiento</p>
+      <div class="treat-gallery" id="treatModalGallery" aria-label="Fotos del tratamiento"></div>
+    </div>
     <div class="treat-foot">
       <button class="btn btn-line" type="button" data-treat-close>Cerrar</button>
-      <button class="btn btn-primary" type="button" id="treatModalBookBtn" data-book-open data-book-area="odontologia" data-book-treatment=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>Reservar turno</button>
+      <button class="btn btn-primary treat-foot-book" type="button" id="treatModalBookBtn" data-book-open data-book-area="odontologia" data-book-treatment=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>Reservar turno</button>
     </div>
   </div>
 </div>
